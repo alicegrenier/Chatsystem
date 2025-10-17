@@ -5,6 +5,9 @@ import java.net.InetAddress;
 
 public class UDP {
 
+    // Contact list
+
+
     /*
     * Listens for incoming messages (contacts)
     * When a contact is received, checks the contact list to see wether the nickname is available or not
@@ -30,6 +33,8 @@ public class UDP {
 
                     // contact reconstruction
                     Contact contactReceived = new Contact(nickNameReceived) ;
+
+
 
                     /* if (received.equals("end")) {
                         running = false;
