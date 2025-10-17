@@ -1,0 +1,8 @@
+# IDE configuration files
+.idea/
+.vscode/
+.project
+
+# Compilation artifacts
+*.class*
+*.jar
