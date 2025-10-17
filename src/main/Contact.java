@@ -1,0 +1,18 @@
+
+public class Contact {
+
+    private String nickname ;
+    // private int unique_identifier ;
+
+    public Contact(String init_nickname) {
+        this.nom = init_nickname ;
+    }
+
+    public String getNickname() {
+        return this.nickname ;
+    }
+
+    public void setNickname(String nickname) {
+        this.name = nickname ;
+    }
+}
