@@ -6,7 +6,7 @@ public class Contact {
     // private int unique_identifier ;
 
     public Contact(String init_nickname) {
-        this.nom = init_nickname ;
+        this.nickname = init_nickname ;
     }
 
     public String getNickname() {
@@ -14,6 +14,6 @@ public class Contact {
     }
 
     public void setNickname(String nickname) {
-        this.name = nickname ;
+        this.nickname = nickname ;
     }
 }

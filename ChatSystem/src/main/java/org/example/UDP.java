@@ -1,10 +1,8 @@
 package org.example;
-
+import java.lang.* ;
 import java.io.IOException;
-import java.net.DatagramPacket;
-import java.net.DatagramSocket;
-import java.net.InetAddress;
-import java.net.NetworkInterface
+import java.net.*;
+
 
 public class UDP {
 
@@ -17,7 +15,7 @@ public class UDP {
     * If available, adds the contact to the contact list
     * If unavailable, displays error message
     * */
-    public static class ContactEvaluation extends Runnable {
+    public static class ContactEvaluation implements Runnable {
         @Override
         public void run() {
             try {
@@ -32,7 +30,7 @@ public class UDP {
                     // Contact received = new Contact() ;
                     // trouver comment envoyer un objet, pas forcément un string
                     String nickNameReceived = new String(inPacket.getData(), 0, inPacket.getLength());
-                    System.out.println("Nickname received : %s\n", nickNameReceived);
+                    System.out.println("Nickname received : " + nickNameReceived);
 
                     /************************* Contact list exploration **********************************/
 
@@ -53,21 +51,41 @@ public class UDP {
         }
     }
 
-    public static InetAddress constructBroadcastAddress(){
-        InetAddress hostAddress = InetAddress.getHostAddress().getBroadcast() ;
-        // short mask = InterfaceAddress.getNetworkPrefixLength()
-        // retrieves the network which the host is on
-        // NetworkInterface networkInterface = NetworkInterface.getByInetAdress(hostAddress) ;
+    public static InetAddress constructBroadcastAddress() throws IOException {
+        InetAddress broadcast = null;
+        try {
+            broadcast = InetAddress.getByName("127.0.0.1");
+            // local host address
+            InetAddress hostAddress = InetAddress.getLocalHost();
+            System.out.println("hostAddress récupérée : " + hostAddress.getHostAddress());
+            NetworkInterface networkInterface = NetworkInterface.getByInetAddress(hostAddress);
+            System.out.println("network interface récupérée");
 
-        // checks that a network was found
-        /*if (networkInterface == null) {
-            System.out.println("Unreachable network") ;
-            exit 1 ;
+            for (InterfaceAddress interfaceAddress : networkInterface.getInterfaceAddresses()) {
+                System.out.println("on entre dans le for");
+                InetAddress address = interfaceAddress.getAddress() ;
+                System.out.println("adresse interface courante : " + address.getHostAddress());
+
+                // We ignore IPv6 addresses
+                if (address instanceof Inet4Address) {
+                    System.out.println("IP address : " + address.getHostAddress());
+                    System.out.println("Network mask : " + interfaceAddress.getNetworkPrefixLength());
+
+                    broadcast = interfaceAddress.getBroadcast() ;
+
+                    if (broadcast != null) {
+                        System.out.println("Broadcast @ : " + broadcast.getHostAddress());
+                    } else { // if null, we calculate it (for now we only say it's null
+                        System.out.println("broadcast = null");
+                    }
+
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Problem during broadcast address construction");
         }
-        // searches through the adresses associated with this network interface
-        for (InterfaceAdress)*/
 
-        return hostAddress ;
+        return broadcast ;
     }
 
     /*
@@ -79,19 +97,11 @@ public class UDP {
             boolean running = true;
             byte[] buf = new byte[256];
 
-            // InetAddress senderAddress = InetAddress.getByName("127.0.0.1");
-            // int senderPort = 1789;
-
             DatagramPacket inPacket  = new DatagramPacket(buf, buf.length);
 
-            // destinataire : adresse de broadcast
-            InetAddress broadcastAddress = InetAddress.getHostAddress().getBroadcast() ;
-            // InetAddress group = InetAdress.getByName("??????????????") ;
-
             // constructeur permettant de désigner l'hôte destinataire et son numéro de port
-            DatagramPacket outPacket  = new DatagramPacket(contact.getNickname.getBytes(), contact.getNickname.length(), broadcastAddress, 4446) ;
-            // DatagramPacket outPacket = new DatagramPacket(contact.getNickname.getBytes(), contact.getNickname.length(), senderAddress, senderPort);
-            // DatagramPacket outPacket = new DatagramPacket(name.getBytes(), name.length(), senderAddress, senderPort);
+            InetAddress broadcastAddress = constructBroadcastAddress() ;
+            DatagramPacket outPacket  = new DatagramPacket(contact.getBytes(), contact.length(), broadcastAddress, 4446) ;
 
             socket.send(outPacket);
             socket.close();
@@ -111,5 +121,4 @@ public class UDP {
         sendContact("Claire");
         sendContact("end");
     }
-}
 }

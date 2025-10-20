@@ -1,4 +1,5 @@
 package org.example;
+import java.util.* ;
 
 public final class ContactList {
 
@@ -21,7 +22,7 @@ public final class ContactList {
         return this.contactList ;
     }
 
-    public synchronized void addContact(Contact) {
-        this.contactList.add(Contact) ;
+    public synchronized void addContact(Contact contact) {
+        this.contactList.add(contact) ;
     }
 }
