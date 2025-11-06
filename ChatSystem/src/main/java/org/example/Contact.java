@@ -16,4 +16,8 @@ public class Contact {
     public void setNickname(String nickname) {
         this.nickname = nickname ;
     }
+
+    public String toString() {
+        return this.nickname ;
+    }
 }

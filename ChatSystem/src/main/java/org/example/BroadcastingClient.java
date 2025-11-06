@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.Objects;
+import java.util.Scanner ;
 
 public class BroadcastingClient {
     private static DatagramSocket socket = null;
@@ -14,16 +15,15 @@ public class BroadcastingClient {
     * Broadcasts the given message to the given broadcast address
     */
     public static void broadcast(String broadcastMessage, InetAddress address) throws IOException {
-        System.out.println("client broadcasting message");
+        //System.out.println("client broadcasting message");
         socket = new DatagramSocket();
         socket.setBroadcast(true);
 
         byte[] buffer = broadcastMessage.getBytes();
-
-        DatagramPacket packet = new DatagramPacket(buffer, buffer.length, address, 4445);
+        DatagramPacket packet = new DatagramPacket(buffer, buffer.length, address, 1652);
         socket.send(packet);
         socket.close();
-        System.out.println("client is done with broadcast");
+        //System.out.println("client is done with broadcast");
     }
 
     /*
@@ -48,12 +48,28 @@ public class BroadcastingClient {
         return broadcastList;
     }
 
+    /* Retrieves given nickname from keyboard */
+    public static String retrieveNickname() {
+        //System.out.println("Entering retrieveNickname");
+        String nickname ;
+        Scanner scanner = new Scanner(System.in) ;
+        System.out.println("Please enter your nickname : ");
+        nickname = scanner.nextLine() ;
+        System.out.println("Given nickname : " + nickname);
+        scanner.close() ;
+        return nickname ;
+    }
+
     /* Broadcasts message to all broadcast addresses in the list */
     public static void broadcastAll() throws IOException {
         try {
-            List<InetAddress> broadcastAddresses = new ArrayList<InetAddress>(listAllBroadcastAddresses()) ;
+            //System.out.println("creating broadcast list");
+            List<InetAddress> broadcastAddresses = new ArrayList<InetAddress>(listAllBroadcastAddresses());
+            String userNickname = userNickname = retrieveNickname() ;
+            //System.out.println("entering while");
             for (InetAddress address : broadcastAddresses) {
-                broadcast("Hello", address);
+                System.out.println("iterating in for");
+                broadcast(userNickname, address);
             }
             socket.close();
         } catch (Exception e) {
