@@ -1,15 +1,39 @@
 package org.example;
 import java.util.* ;
 
+/**
+ * ContactList
+ *
+ * Represents a list of all known contacts on the network.
+ *
+ * This class is implemented as a Singleton, meaning there is only one
+ * shared instance of ContactList across the entire application (for a single machine)
+ *
+ * Thread-safety is ensured by synchronizing all access methods
+ * (both getters and setters) to prevent concurrent modification issues.
+ */
 public final class ContactList {
 
+    /** The single instance of ContactList */
     private static ContactList instance ;
+
+    /** Internal list storing Contact objects */
     private ArrayList<Contact> contactList ;
 
+    /**
+     * Private constructor - prevents external instantiation.
+     * Initializes an empty contact list.
+     */
     private ContactList() {
         this.contactList = new ArrayList<Contact>() ;
     }
 
+    /**
+     * Returns the single instance of ContactList.
+     *
+     * If the instance does not exist yet, it is created on first call.
+     * @return The singleton instance of ContactList
+     */
     public static ContactList getInstance() {
         if (instance == null) {
             instance = new ContactList() ;
@@ -17,15 +41,47 @@ public final class ContactList {
         return instance ;
     }
 
-    // synchronized pour les getteurs et les setteurs
+    /**
+     * Returns teh current list of contacts.
+     *
+     * Synchronized to ensure safe concurrent access
+     * if multiple threads try to read or modify the list.
+     *
+     * @return The ArrayList of Contacts objects
+     */
     public synchronized ArrayList<Contact> getContactList() {
         return this.contactList ;
     }
 
+    /**
+     * Adds a new contact to the contact list.
+     *
+     * Synchronized to prevent concurrent write conflicts.
+     *
+     * @param contact The Contact object to add
+     */
     public synchronized void addContact(Contact contact) {
         this.contactList.add(contact) ;
     }
 
+    /**
+     * Removes a contact from the contact list.
+     *
+     * Synchronized to prevent concurrent write conflicts.
+     *
+     * @param contact The Contact object to remove
+     */
+    public synchronized void removeContact(Contact contact) {
+        this.contactList.remove(contact) ;
+    }
+
+    /**
+     * Returns a readable string representation of all contacts.
+     *
+     * Each contact's nickname is separated by a semicolon.
+     *
+     * @return A formatted string containing all contact nicknames
+     */
     @Override
     public synchronized String toString() {
         String stringList = "" ;
@@ -34,4 +90,14 @@ public final class ContactList {
         }
         return stringList ;
     }
+
+    /*
+    public synchronized String toString() {
+        StringBuilder stringList = new StringBuilder();
+        for (Contact currentContact : this.contactList) {
+            stringList.append(currentContact.toString()).append(" ; ");
+        }
+        return stringList.toString();
+    }
+    */
 }
