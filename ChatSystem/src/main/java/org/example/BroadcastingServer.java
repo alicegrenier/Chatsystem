@@ -30,14 +30,18 @@ public class BroadcastingServer extends Thread {
     /** Reference to the list of contacts discovered */
     public ContactList theContactList ;
 
+    /** List of pseudonyms only */
+    // public ArrayList<String> namesList ;
+
     /**
      * Constructor: initializes the UDP socket bound to port 1652.
-     * This port must macth the one used by the broadcastingClient for sending.
+     * This port must match the one used by the broadcastingClient for sending.
      *
      * @throws IOException if the socket cannot be opened or bound to the port
      */
     public BroadcastingServer() throws IOException {
         socket = new DatagramSocket(1652);
+        // namesList = new ArrayList<String>() ;
     }
 
     /**
@@ -47,15 +51,29 @@ public class BroadcastingServer extends Thread {
      * @param contactNickname The nickname of the contact to be added
      * @return The updated ContactList instance containing all known contacts
      */
-    public static ContactList receiveContact(String contactNickname) {
+    public synchronized static ContactList receiveContact(String contactNickname, String contactIpAddress) {
         // Retrieve the single instance of ContactList
         ContactList contactList = ContactList.getInstance() ;
 
-        // Create a new Contact object with the received nickname
-        Contact contact = new Contact(contactNickname) ;
+        // List of nicknames in the contact list
+        ArrayList<String> namesList = new ArrayList<String>() ;
 
-        // Add the new contact to the list
-        contactList.addContact(contact);
+        // Adds nicknames in the names list
+        for (Contact currentContact : contactList.getContactList()) {
+            namesList.add(currentContact.getNickname()) ;
+        }
+
+        // Create a new Contact object with the received nickname
+        Contact contact = new Contact(contactNickname, contactIpAddress) ;
+
+        if (namesList.contains(contact.getNickname())) {
+            // Contact already in the list
+            System.out.println("Contact " + contact.getNickname() + " is already in list") ;
+        } else {
+            // Add the new contact to the list
+            contactList.addContact(contact);
+            System.out.println("Contact " + contact.getNickname() + " added to the list") ;
+        }
 
         // Return the updated list (optional, mainly for display)
         return contactList ;
@@ -86,7 +104,7 @@ public class BroadcastingServer extends Thread {
                 socket.receive(packet);
 
                 // Extract sender information
-                InetAddress address = packet.getAddress();
+                InetAddress senderAddress = packet.getAddress();
                 int port = packet.getPort();
 
                 // System.out.println("retreiving received packet");
@@ -103,7 +121,7 @@ public class BroadcastingServer extends Thread {
                 } else {
                     // Otherwise, interpret message as a nickname
                     // and update the shared contact list
-                    theContactList = receiveContact(received) ;
+                    theContactList = receiveContact(received, senderAddress.toString()) ;
                     System.out.println("Current contact list : " + theContactList.toString());
                 }
 

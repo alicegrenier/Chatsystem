@@ -112,7 +112,7 @@ public class BroadcastingClient {
 
             // Send the nickname to every broadcast address
             for (InetAddress address : broadcastAddresses) {
-                System.out.println("iterating in for");
+                System.out.println("iterating in for with address : " + address.toString());
                 broadcast(userNickname, address);
             }
 

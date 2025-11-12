@@ -4,16 +4,21 @@ import org.example.BroadcastingServer;
 import org.example.ContactList;
 import org.junit.Assert;
 import org.junit.Before ;
+import org.junit.FixMethodOrder;
 import org.junit.Test ;
 import org.junit.Assert.*;
+import org.junit.runners.MethodSorters;
+
 import java.lang.* ;
 import java.io.IOException;
 import java.net.*;
 import java.util.* ;
 
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
 public class BroadcastingTest {
-    BroadcastingClient client;
+    BroadcastingClient client ;
     BroadcastingServer server ;
+    ContactList testList ;
 
     @Before
     public void setup(){
@@ -44,14 +49,37 @@ public class BroadcastingTest {
     }*/
 
     @Test
-    public void ContactListTest() {
-        ContactList testList = BroadcastingServer.receiveContact("Alice");
+    public void TestA_AddingFirstContact() {
+        testList = BroadcastingServer.receiveContact("Alice", "192.168.56.1");
         System.out.println(testList.toString());
-        Assert.assertEquals("Testing first list", "Alice ; ", testList.toString());
-        testList = BroadcastingServer.receiveContact("Claire");
-        System.out.println(testList.toString());
-        Assert.assertEquals("Testing second list", "Alice ; Claire ; ", testList.toString());
+        Assert.assertEquals("Testing first nickname", "Alice", testList.getContactList().get(0).getNickname());
+        Assert.assertEquals("Testing first IP address", "192.168.56.1", testList.getContactList().get(0).getIpAddress());
     }
+    @Test
+    public void TestB_AddingSecondContact() {
+        testList = BroadcastingServer.receiveContact("Claire", "192.168.56.1");
+        System.out.println(testList.toString());
+        Assert.assertEquals("Testing second nickname", "Claire", testList.getContactList().get(1).getNickname());
+        Assert.assertEquals("Testing second IP address", "192.168.56.1", testList.getContactList().get(1).getIpAddress());
+    }
+
+    /*@Test
+    public void TestC_Unicity() {
+        testList = BroadcastingServer.receiveContact("Claire", "192.168.56.1");
+        System.out.println(testList.toString());
+        Assert.assertThrows()
+        Assert.assertEquals("Testing second nickname", IndexOutOfBoundsException, testList.getContactList().get(2).getNickname());
+        //Assert.assertEquals("Testing second IP address", "192.168.56.1", testList.getContactList().get(1).getIpAddress());
+    }*/
+
+    /*@Test
+    public void TestD_AddingMultipleContactsSimultaneously() {
+        testList = BroadcastingServer.receiveContact("Carole", "192.168.56.1");
+        //testList = BroadcastingServer.receiveContact("Sacha", "192.168.56.1");
+        System.out.println(testList.toString());
+        Assert.assertEquals("Testing for Carole", "Carole", testList.getContactList().get(2).getNickname());
+        //Assert.assertEquals("Testing for Sacha", "Sacha", testList.getContactList().get(1).getNickname());
+    }*/
 
     /*@After
     public void tearDown() {

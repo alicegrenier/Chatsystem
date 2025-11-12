@@ -14,16 +14,17 @@ public class Contact {
     /** The nickname that identifies this contact */
     private String nickname ;
 
-    // Optional: could later include a unique identifier (IP)
-    // private int unique_identifier ;
+    /** unique identifier for the contact (IP address) */
+    private String ipAddress ;
 
     /**
      * Constructs a new Contact with the given nickname.
      *
      * @param init_nickname the nickname assigned to this contact
      */
-    public Contact(String init_nickname) {
+    public Contact(String init_nickname, String init_ipaddress) {
         this.nickname = init_nickname ;
+        this.ipAddress = init_ipaddress ;
     }
 
     /**
@@ -36,6 +37,15 @@ public class Contact {
     }
 
     /**
+     * Returns the IP address of this contact.
+     *
+     * @return The IP address string
+     */
+    public String getIpAddress() {
+        return this.ipAddress ;
+    }
+
+    /**
      * Updates the nickname of this contact.
      *
      * @param nickname The new nickname to assign
@@ -45,12 +55,21 @@ public class Contact {
     }
 
     /**
+     * Updates the IP address of this contact.
+     *
+     * @param ipAddress The new IP address to assign
+     */
+    public void setIpAddress(String ipAddress) {
+        this.ipAddress = ipAddress ;
+    }
+
+    /**
      * Returns a string representation of this contact.
      * Here, it simply returns the nickname for easy display.
      *
      * @return The contact's nickname as a string
      */
     public String toString() {
-        return this.nickname ;
+        return "Nickname : " + this.nickname + ", IP address : " + this.ipAddress ;
     }
 }
