@@ -63,23 +63,22 @@ public class BroadcastingTest {
         Assert.assertEquals("Testing second IP address", "192.168.56.1", testList.getContactList().get(1).getIpAddress());
     }
 
-    /*@Test
+    @Test(expected = IndexOutOfBoundsException.class)
     public void TestC_Unicity() {
         testList = BroadcastingServer.receiveContact("Claire", "192.168.56.1");
         System.out.println(testList.toString());
-        Assert.assertThrows()
-        Assert.assertEquals("Testing second nickname", IndexOutOfBoundsException, testList.getContactList().get(2).getNickname());
+        Assert.assertEquals("Testing second nickname", "Claire", testList.getContactList().get(2).getNickname());
         //Assert.assertEquals("Testing second IP address", "192.168.56.1", testList.getContactList().get(1).getIpAddress());
-    }*/
+    }
 
-    /*@Test
+    @Test
     public void TestD_AddingMultipleContactsSimultaneously() {
         testList = BroadcastingServer.receiveContact("Carole", "192.168.56.1");
-        //testList = BroadcastingServer.receiveContact("Sacha", "192.168.56.1");
+        testList = BroadcastingServer.receiveContact("Sacha", "192.168.56.1");
         System.out.println(testList.toString());
         Assert.assertEquals("Testing for Carole", "Carole", testList.getContactList().get(2).getNickname());
-        //Assert.assertEquals("Testing for Sacha", "Sacha", testList.getContactList().get(1).getNickname());
-    }*/
+        Assert.assertEquals("Testing for Sacha", "Sacha", testList.getContactList().get(3).getNickname());
+    }
 
     /*@After
     public void tearDown() {

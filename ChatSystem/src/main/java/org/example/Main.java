@@ -7,18 +7,23 @@ public class Main {
     public static void main(String[] args) {
 
         try {
-
+            System.out.println("Welcome to your ChatSystem !");
             BroadcastingServer server = new BroadcastingServer();
             server.start();
             BroadcastingClient client = new BroadcastingClient();
             new Thread(server).start() ;
-            client.broadcastAll() ;
-            client.broadcastAll() ;
+            String nickname = BroadcastingClient.retrieveNickname() ;
+            while (!nickname.equals("end")) {
+                BroadcastingClient.broadcastAll(nickname);
+                Thread.sleep(1000);
+                nickname = BroadcastingClient.retrieveNickname() ;
+            }
+            System.out.println("Closing ChatSystem");
+            client.close() ;
 
         } catch (Exception e) {
 
             System.out.println("Could not simulate app");
         }
-
     }
 }

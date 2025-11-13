@@ -22,6 +22,8 @@ public class BroadcastingClient {
     // Shared UDP socket used for sending broadcast messages
     private static DatagramSocket socket = null;
 
+    private static Scanner scanner = new Scanner(System.in) ;
+
     /**
      * Broadcasts a single message to the specified broadcast address.
      *
@@ -86,11 +88,9 @@ public class BroadcastingClient {
      * @return The nickname entered by the user
      */
     public static String retrieveNickname() {
-        Scanner scanner = new Scanner(System.in) ;
         System.out.println("Please enter your nickname : ");
         String nickname = scanner.nextLine() ;
-        System.out.println("Given nickname : " + nickname);
-        scanner.close() ;
+        // System.out.println("Given nickname : " + nickname);
         return nickname ;
     }
 
@@ -100,7 +100,7 @@ public class BroadcastingClient {
      * This effectively announces the user to all devices
      * on the local network that are listening on port 1652
      */
-    public static void broadcastAll() throws IOException {
+    public static void broadcastAll(String userNickname) throws IOException {
         try {
             //System.out.println("creating broadcast list");
 
@@ -108,11 +108,11 @@ public class BroadcastingClient {
             List<InetAddress> broadcastAddresses = new ArrayList<InetAddress>(listAllBroadcastAddresses());
 
             // Prompt the user to enter their nickname
-            String userNickname = userNickname = retrieveNickname() ;
+            // String userNickname = userNickname = retrieveNickname() ;
 
             // Send the nickname to every broadcast address
             for (InetAddress address : broadcastAddresses) {
-                System.out.println("iterating in for with address : " + address.toString());
+                // System.out.println("iterating in for with address : " + address.toString());
                 broadcast(userNickname, address);
             }
 
@@ -125,7 +125,8 @@ public class BroadcastingClient {
         }
     }
 
-    /*public void close() {
+    public void close() {
+        scanner.close();
         socket.close();
-    }*/
+    }
 }

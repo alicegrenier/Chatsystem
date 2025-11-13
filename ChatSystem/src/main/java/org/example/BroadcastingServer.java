@@ -22,7 +22,7 @@ public class BroadcastingServer extends Thread {
     private DatagramSocket socket;
 
     /** Boolean flag controlling teh server's main loop */
-    private boolean running;
+    private boolean running ;
 
     /** Buffer used to store incoming packet data */
     private byte[] buf = new byte[256];
@@ -107,34 +107,35 @@ public class BroadcastingServer extends Thread {
                 InetAddress senderAddress = packet.getAddress();
                 int port = packet.getPort();
 
-                // System.out.println("retreiving received packet");
-
                 // Convert the raw bytes into a readable string
                 String received = new String(packet.getData(), 0, packet.getLength());
-                System.out.println("Message received : " + received);
 
                 // Special command: if "end" is received, stop the server
                 if (received.equals("end")) {
-                    //System.out.println("closing server");
+                    System.out.println("closing server");
                     running = false;
-                    continue;
                 } else {
                     // Otherwise, interpret message as a nickname
                     // and update the shared contact list
                     theContactList = receiveContact(received, senderAddress.toString()) ;
                     System.out.println("Current contact list : " + theContactList.toString());
+
                 }
 
                 // System.out.println("sending packet");
-
-                // When the loop ends, close the UDP socket
                 socket.send(packet);
+
             }
-            // System.out.println("closing socket");
-            socket.close();
+
         } catch (Exception e) {
-            System.out.println("Exception raised while running BroadcastingServer" + e.getMessage());
+            // System.out.println("Exception raised while running BroadcastingServer" + e.getMessage());
+            // When the loop ends, close the UDP socket
+            socket.close();
+        } finally {
+            // When the loop ends, close the UDP socket
+            socket.close();
         }
 
     }
+
 }
