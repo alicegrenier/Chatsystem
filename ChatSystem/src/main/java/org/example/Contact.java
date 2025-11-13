@@ -1,23 +1,75 @@
 package org.example;
 
+/**
+ * Contact
+ *
+ * Represents a single contact (user) in the local network.
+ * Each Contact object stores a nickname that identifies the user.
+ *
+ * This class is intentionally simple - it acts as a model object
+ * for storing and retrieving user identity information.
+ */
 public class Contact {
 
+    /** The nickname that identifies this contact */
     private String nickname ;
-    // private int unique_identifier ;
 
-    public Contact(String init_nickname) {
+    /** unique identifier for the contact (IP address) */
+    private String ipAddress ;
+
+    /**
+     * Constructs a new Contact with the given nickname.
+     *
+     * @param init_nickname the nickname assigned to this contact
+     */
+    public Contact(String init_nickname, String init_ipaddress) {
         this.nickname = init_nickname ;
+        this.ipAddress = init_ipaddress ;
     }
 
+    /**
+     * Returns the nickname of this contact.
+     *
+     * @return The nickname string
+     */
     public String getNickname() {
         return this.nickname ;
     }
 
+    /**
+     * Returns the IP address of this contact.
+     *
+     * @return The IP address string
+     */
+    public String getIpAddress() {
+        return this.ipAddress ;
+    }
+
+    /**
+     * Updates the nickname of this contact.
+     *
+     * @param nickname The new nickname to assign
+     */
     public void setNickname(String nickname) {
         this.nickname = nickname ;
     }
 
+    /**
+     * Updates the IP address of this contact.
+     *
+     * @param ipAddress The new IP address to assign
+     */
+    public void setIpAddress(String ipAddress) {
+        this.ipAddress = ipAddress ;
+    }
+
+    /**
+     * Returns a string representation of this contact.
+     * Here, it simply returns the nickname for easy display.
+     *
+     * @return The contact's nickname as a string
+     */
     public String toString() {
-        return this.nickname ;
+        return "Nickname : " + this.nickname + ", IP address : " + this.ipAddress ;
     }
 }
