@@ -76,6 +76,39 @@ public final class ContactList {
     }
 
     /**
+     *
+     */
+    public synchronized int indexOf(Contact contact) {
+        return this.contactList.indexOf(contact) ;
+    }
+
+    public synchronized void set(int index, Contact contact) {
+        this.contactList.set(index, contact) ;
+    }
+
+
+    public synchronized Contact getByIpAddress(String ip) {
+        Contact result = new Contact("Unfound", ip);
+        for (Contact currentContact : this.contactList) {
+            if (currentContact.getIpAddress().equals(ip)) {
+                result = currentContact ;
+            }
+        }
+        return result ;
+    }
+
+
+    public synchronized Contact getByNickname(String nickname) {
+        Contact result = new Contact(nickname, "0.0.0.0");
+        for (Contact currentContact : this.contactList) {
+            if (currentContact.getIpAddress().equals(nickname)) {
+                result = currentContact ;
+            }
+        }
+        return result ;
+    }
+
+    /**
      * Returns a readable string representation of all contacts.
      *
      * Each contact's nickname is separated by a semicolon.

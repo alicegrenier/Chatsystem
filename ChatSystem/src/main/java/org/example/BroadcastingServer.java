@@ -58,9 +58,14 @@ public class BroadcastingServer extends Thread {
         // List of nicknames in the contact list
         ArrayList<String> namesList = new ArrayList<String>() ;
 
+        // List of IP addresses in the contact list
+        ArrayList<String> ipAddressesList = new ArrayList<String>() ;
+
         // Adds nicknames in the names list
+        // Adds ip addresses in the list
         for (Contact currentContact : contactList.getContactList()) {
             namesList.add(currentContact.getNickname()) ;
+            ipAddressesList.add(currentContact.getIpAddress()) ;
         }
 
         // Create a new Contact object with the received nickname
@@ -69,6 +74,21 @@ public class BroadcastingServer extends Thread {
         if (namesList.contains(contact.getNickname())) {
             // Contact already in the list
             System.out.println("Contact " + contact.getNickname() + " is already in list") ;
+
+        } else if (ipAddressesList.contains(contact.getIpAddress())) {
+            // Contact already in the list under a different pseudonym
+
+            // Retrieve old contact
+            Contact oldContact = contactList.getByIpAddress(contact.getIpAddress()) ;
+            System.out.println("Contact with IP address " + contact.getIpAddress() + " is already in list under nickname : " + oldContact.getNickname()) ;
+            System.out.println("Changing pseudonym to " + contactNickname);
+
+            // Retrieve index of old contact in contact list
+            int index = contactList.indexOf(oldContact) ;
+
+            // Replace old contact with new contact
+            contactList.set(index, contact);
+
         } else {
             // Add the new contact to the list
             contactList.addContact(contact);
