@@ -21,17 +21,14 @@ public class BroadcastingServer extends Thread {
     /** UDP socket used for receiving and sending datagram packets */
     private DatagramSocket socket;
 
-    /** Boolean flag controlling teh server's main loop */
-    private boolean running ;
+    /** Boolean flag controlling the server's main loop */
+    private volatile boolean running = true ;
 
     /** Buffer used to store incoming packet data */
     private byte[] buf = new byte[256];
 
     /** Reference to the list of contacts discovered */
     public ContactList theContactList ;
-
-    /** List of pseudonyms only */
-    // public ArrayList<String> namesList ;
 
     /**
      * Constructor: initializes the UDP socket bound to port 1652.
@@ -41,7 +38,6 @@ public class BroadcastingServer extends Thread {
      */
     public BroadcastingServer() throws IOException {
         socket = new DatagramSocket(1652);
-        // namesList = new ArrayList<String>() ;
     }
 
     /**
@@ -73,15 +69,15 @@ public class BroadcastingServer extends Thread {
 
         if (namesList.contains(contact.getNickname())) {
             // Contact already in the list
-            System.out.println("Contact " + contact.getNickname() + " is already in list") ;
+            System.out.println("[SERVER] Contact " + contact.getNickname() + " is already in list") ;
 
         } else if (ipAddressesList.contains(contact.getIpAddress())) {
             // Contact already in the list under a different pseudonym
 
             // Retrieve old contact
             Contact oldContact = contactList.getByIpAddress(contact.getIpAddress()) ;
-            System.out.println("Contact with IP address " + contact.getIpAddress() + " is already in list under nickname : " + oldContact.getNickname()) ;
-            System.out.println("Changing pseudonym to " + contactNickname);
+            System.out.println("[SERVER] Contact with IP address " + contact.getIpAddress() + " is already in the list under the nickname : " + oldContact.getNickname()) ;
+            System.out.println("[SERVER] Changing pseudonym to " + contactNickname);
 
             // Retrieve index of old contact in contact list
             int index = contactList.indexOf(oldContact) ;
@@ -92,7 +88,7 @@ public class BroadcastingServer extends Thread {
         } else {
             // Add the new contact to the list
             contactList.addContact(contact);
-            System.out.println("Contact " + contact.getNickname() + " added to the list") ;
+            System.out.println("[SERVER] Contact " + contact.getNickname() + " added to the list") ;
         }
 
         // Return the updated list (optional, mainly for display)
@@ -109,13 +105,11 @@ public class BroadcastingServer extends Thread {
      */
     @Override
     public void run() {
-        try {
-            running = true;
 
-            // Main listening loop
-            while (running) {
+        // Main listening loop
+        while (running) {
 
-                // System.out.println("server listening");
+            try {
 
                 // Prepare a packet to receive incoming data (up to 256 bytes)
                 DatagramPacket packet = new DatagramPacket(buf, buf.length);
@@ -130,32 +124,30 @@ public class BroadcastingServer extends Thread {
                 // Convert the raw bytes into a readable string
                 String received = new String(packet.getData(), 0, packet.getLength());
 
-                // Special command: if "end" is received, stop the server
-                if (received.equals("end")) {
-                    System.out.println("closing server");
-                    running = false;
-                } else {
-                    // Otherwise, interpret message as a nickname
-                    // and update the shared contact list
-                    theContactList = receiveContact(received, senderAddress.toString()) ;
-                    System.out.println("Current contact list : " + theContactList.toString());
+                // Interpret message as a nickname and update the shared contact list
+                    theContactList = receiveContact(received, senderAddress.toString());
+                    System.out.println("[SERVER] Current contact list : " + theContactList.toString());
 
-                }
-
-                // System.out.println("sending packet");
                 socket.send(packet);
 
-            }
+            } catch (Exception e) {
 
-        } catch (Exception e) {
-            // System.out.println("Exception raised while running BroadcastingServer" + e.getMessage());
-            // When the loop ends, close the UDP socket
-            socket.close();
-        } finally {
-            // When the loop ends, close the UDP socket
-            socket.close();
+                if (running) {
+                    System.out.println("[SERVER] Exception raised while running BroadcastingServer : " + e.getMessage());
+                }
+
+            }
         }
 
+        // When the loop ends, close the UDP socket
+        socket.close();
+        // System.out.println("[SERVER] socket closed in server");
+
     }
+
+    public void setRunning(boolean state) {
+        this.running = state ;
+    }
+
 
 }

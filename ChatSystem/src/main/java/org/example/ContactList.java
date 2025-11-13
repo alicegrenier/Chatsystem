@@ -76,17 +76,39 @@ public final class ContactList {
     }
 
     /**
+     * Gets the index of the first occurrence of the specified contact in the list.
      *
+     * Synchronized to prevent concurrent write conflicts.
+     *
+     * @param contact The Contact object to search for
+     *
+     * @return The index of the first occurrence of the specified element in the list
      */
     public synchronized int indexOf(Contact contact) {
         return this.contactList.indexOf(contact) ;
     }
 
+    /**
+     * Replaces the element at the specified position in the list with the specified element.
+     *
+     * Synchronized to prevent concurrent write conflicts.
+     *
+     * @param index The index of the element to replace
+     * @param contact The Contact object to remove
+     */
     public synchronized void set(int index, Contact contact) {
         this.contactList.set(index, contact) ;
     }
 
-
+    /**
+     * Gets the first occurrence of the contact with the specified IP address in the list
+     *
+     * Synchronized to prevent concurrent write conflicts.
+     *
+     * @param ip The IP address
+     *
+     * @return The first occurrence of the contact with the specified IP address in the list
+     */
     public synchronized Contact getByIpAddress(String ip) {
         Contact result = new Contact("Unfound", ip);
         for (Contact currentContact : this.contactList) {
@@ -97,12 +119,21 @@ public final class ContactList {
         return result ;
     }
 
-
+    /**
+     * Gets the first occurrence of the contact with the specified nickname in the list
+     *
+     * Synchronized to prevent concurrent write conflicts.
+     *
+     * @param nickname The nickname
+     *
+     * @return The first occurrence of the contact with the specified nickname in the list
+     */
     public synchronized Contact getByNickname(String nickname) {
         Contact result = new Contact(nickname, "0.0.0.0");
         for (Contact currentContact : this.contactList) {
             if (currentContact.getIpAddress().equals(nickname)) {
                 result = currentContact ;
+                break ;
             }
         }
         return result ;
@@ -123,14 +154,4 @@ public final class ContactList {
         }
         return stringList ;
     }
-
-    /*
-    public synchronized String toString() {
-        StringBuilder stringList = new StringBuilder();
-        for (Contact currentContact : this.contactList) {
-            stringList.append(currentContact.toString()).append(" ; ");
-        }
-        return stringList.toString();
-    }
-    */
 }

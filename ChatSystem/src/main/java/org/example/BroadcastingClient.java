@@ -22,6 +22,7 @@ public class BroadcastingClient {
     // Shared UDP socket used for sending broadcast messages
     private static DatagramSocket socket = null;
 
+    // Global scanner used for retrieving name from keyboard
     private static Scanner scanner = new Scanner(System.in) ;
 
     /**
@@ -33,7 +34,6 @@ public class BroadcastingClient {
     */
     public static void broadcast(String broadcastMessage, InetAddress address) throws IOException {
 
-        //System.out.println("client broadcasting message");
         // Create a new UDP socket
         socket = new DatagramSocket();
 
@@ -49,7 +49,6 @@ public class BroadcastingClient {
 
         // Close the socket after sending
         socket.close();
-        //System.out.println("client is done with broadcast");
     }
 
     /**
@@ -88,9 +87,8 @@ public class BroadcastingClient {
      * @return The nickname entered by the user
      */
     public static String retrieveNickname() {
-        System.out.println("Please enter your nickname : ");
+        System.out.println("[CLIENT] Please enter your nickname : ");
         String nickname = scanner.nextLine() ;
-        // System.out.println("Given nickname : " + nickname);
         return nickname ;
     }
 
@@ -102,31 +100,28 @@ public class BroadcastingClient {
      */
     public static void broadcastAll(String userNickname) throws IOException {
         try {
-            //System.out.println("creating broadcast list");
 
             // Get the list of broadcast addresses for all active interfaces
             List<InetAddress> broadcastAddresses = new ArrayList<InetAddress>(listAllBroadcastAddresses());
 
-            // Prompt the user to enter their nickname
-            // String userNickname = userNickname = retrieveNickname() ;
-
             // Send the nickname to every broadcast address
             for (InetAddress address : broadcastAddresses) {
-                // System.out.println("iterating in for with address : " + address.toString());
                 broadcast(userNickname, address);
             }
 
-            // Close the socket (in case it was still open)
-            if (socket != null && !socket.isClosed()) {
-                socket.close();
-            }
         } catch (Exception e) {
-            System.out.println("Exception raised in function broadcastAll" + e.getMessage()) ;
+            System.out.println("[CLIENT] Exception raised in function broadcastAll" + e.getMessage()) ;
         }
     }
 
     public void close() {
+
+        // Close the socket (in case it was still open)
+        if (socket != null && !socket.isClosed()) {
+            socket.close();
+        }
+
+        // Close the scanner
         scanner.close();
-        socket.close();
     }
 }
