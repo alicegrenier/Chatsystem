@@ -13,6 +13,7 @@ Provides a software library to handle the discovery of contacts in the local net
 * How it works
 * Installation and usage
 * Testing
+* Authors
 
 ## Overview
 
@@ -68,11 +69,11 @@ git clone https://github.com/insa-4ir-chatsystem/chatsystem-2526-b2-alix-grenier
 ```
 2. Build the project
 ```bash
-mvn package
+mvn compile
 ```
 3. Run the application
 ```bash
-java -cp .\target\ChatSystem-1.0-SNAPSHOT.jar org.example.Main
+java -cp target/classes org.example.Main
 ```
 
 ## Testing
