@@ -71,6 +71,6 @@ public class Contact {
      * @return A formatted description of the contact
      */
     public String toString() {
-        return "Nickname : " + this.nickname + ", IP address : " + this.ipAddress ;
+        return "Nickname : " + this.nickname + " , IP address : " + this.ipAddress ;
     }
 }

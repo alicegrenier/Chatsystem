@@ -141,6 +141,15 @@ public final class ContactList {
     }
 
     /**
+     * Returns the number of elements in the list.
+     *
+     * @return the number of elements in the list
+     */
+    public synchronized int size() {
+        return this.contactList.size() ;
+    }
+
+    /**
      * Returns a readable string representation of all contacts in the list.
      *
      * Each contact is formatted using its toString method and separated by a semicolon.
@@ -149,10 +158,11 @@ public final class ContactList {
      */
     @Override
     public synchronized String toString() {
-        String stringList = "" ;
+        String stringList = "[" ;
         for(Contact currentContact : this.contactList) {
             stringList = stringList + currentContact.toString() + " ; " ;
         }
+        stringList = stringList + "]" ;
         return stringList ;
     }
 }
