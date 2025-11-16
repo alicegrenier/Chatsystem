@@ -4,7 +4,7 @@ package org.example;
  * Contact
  *
  * Represents a single contact (user) in the local network.
- * Each Contact object stores a nickname that identifies the user.
+ * Each Contact object stores a nickname and an IP address that uniquely identify the user.
  *
  * This class is intentionally simple - it acts as a model object
  * for storing and retrieving user identity information.
@@ -18,9 +18,10 @@ public class Contact {
     private String ipAddress ;
 
     /**
-     * Constructs a new Contact with the given nickname.
+     * Constructs a new Contact with the given nickname and IP address.
      *
      * @param init_nickname the nickname assigned to this contact
+     * @param init_ipaddress the IP address associated with the contact
      */
     public Contact(String init_nickname, String init_ipaddress) {
         this.nickname = init_nickname ;
@@ -64,10 +65,10 @@ public class Contact {
     }
 
     /**
-     * Returns a string representation of this contact.
-     * Here, it simply returns the nickname for easy display.
+     * Returns a string representation of this contact, including the nickname
+     * and the associated IP address.
      *
-     * @return The contact's nickname as a string
+     * @return A formatted description of the contact
      */
     public String toString() {
         return "Nickname : " + this.nickname + ", IP address : " + this.ipAddress ;

@@ -90,4 +90,4 @@ mvn test
 
 ## Authors
 **Alice GRENIER** : grenie@insa-toulouse.fr
-**Claire ALIX** : cali@insa-tooulouse.fr
+**Claire ALIX** : cali@insa-toulouse.fr

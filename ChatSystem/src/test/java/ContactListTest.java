@@ -10,12 +10,23 @@ import org.junit.runners.MethodSorters;
 
 import java.lang.* ;
 
+/**
+ * Unit tests for the ContactList class
+ *
+ * Tests are executed in alphabetical order to ensure predictable state
+ * progression, since the ContactList class is a singleton and retains data
+ * between tests.
+ */
+
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 public class ContactListTest {
     BroadcastingClient client ;
     BroadcastingServer server ;
     ContactList testList ;
 
+    /**
+     * Initializes a broadcasting server and client before each test.
+     */
     @Before
     public void setup(){
         try {
@@ -27,6 +38,9 @@ public class ContactListTest {
         }
     }
 
+    /**
+     * Tests that the first contact is correctly added to the list.
+     */
     @Test
     public void TestA_AddingFirstContact() {
         testList = BroadcastingServer.receiveContact("Alice", "192.168.56.1");
@@ -34,6 +48,10 @@ public class ContactListTest {
         Assert.assertEquals("Testing first nickname", "Alice", testList.getContactList().get(0).getNickname());
         Assert.assertEquals("Testing first IP address", "192.168.56.1", testList.getContactList().get(0).getIpAddress());
     }
+
+    /**
+     * Tests adding a second contact to the list.
+     */
     @Test
     public void TestB_AddingSecondContact() {
         testList = BroadcastingServer.receiveContact("Claire", "192.168.56.2");
@@ -42,6 +60,9 @@ public class ContactListTest {
         Assert.assertEquals("Testing second IP address", "192.168.56.2", testList.getContactList().get(1).getIpAddress());
     }
 
+    /**
+     * Tests that contacts with identical addresses get their nickname updated.
+     */
     @Test
     public void TestC_NicknameUnicity() {
         testList = BroadcastingServer.receiveContact("Kevin", "192.168.56.1");
@@ -49,6 +70,9 @@ public class ContactListTest {
         Assert.assertEquals("Testing changed nickname", "Kevin", testList.getContactList().get(0).getNickname());
     }
 
+    /**
+     * Tests adding multiple contacts in succession
+     */
     @Test
     public void TestD_AddingMultipleContactsSimultaneously() {
         testList = BroadcastingServer.receiveContact("Carole", "192.168.56.3");

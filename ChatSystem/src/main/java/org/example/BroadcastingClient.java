@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Scanner ;
 
+
 /**
  * BroadcastingClient
  *
@@ -19,10 +20,10 @@ import java.util.Scanner ;
  */
 public class BroadcastingClient {
 
-    // Shared UDP socket used for sending broadcast messages
+    /** Shared UDP socket used for sending broadcast messages */
     private static DatagramSocket socket = null;
 
-    // Global scanner used for retrieving name from keyboard
+    /** Global scanner used for retrieving name from keyboard */
     private static Scanner scanner = new Scanner(System.in) ;
 
     /**
@@ -31,7 +32,7 @@ public class BroadcastingClient {
      * @param broadcastMessage  The message to send (e.g., user's nickname)
      * @param address           The broadcast address of the network interface
      * @throws IOException      If an I/O error occurs while sending
-    */
+     */
     public static void broadcast(String broadcastMessage, InetAddress address) throws IOException {
 
         // Create a new UDP socket
@@ -58,8 +59,8 @@ public class BroadcastingClient {
      * @return List of InetAddress objects representing broadcast addresses
      * @throws SocketException If a network error occurs
      */
-    public static List<InetAddress> listAllBroadcastAddresses() throws SocketException {
-        List<InetAddress> broadcastList = new ArrayList<>();
+    public static ArrayList<InetAddress> listAllBroadcastAddresses() throws SocketException {
+        ArrayList<InetAddress> broadcastList = new ArrayList<InetAddress>();
 
         // Get all active network interfaces
         Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
@@ -81,8 +82,9 @@ public class BroadcastingClient {
         return broadcastList;
     }
 
+
     /**
-     * Prompts the user to enter a nickname via the console
+     * Prompts the user to enter a nickname via the console.
      *
      * @return The nickname entered by the user
      */
@@ -92,17 +94,21 @@ public class BroadcastingClient {
         return nickname ;
     }
 
+
     /**
      * Retrieves all broadcast addresses on the local machine
-     * and sends the user's nickname to each of them
+     * and sends the user's nickname to each of them.
      * This effectively announces the user to all devices
-     * on the local network that are listening on port 1652
+     * on the local network that are listening on port 1652.
+     *
+     * @param userNickname the nickname to broadcast
+     * @throws IOException if sending a broadcast packet fails
      */
     public static void broadcastAll(String userNickname) throws IOException {
         try {
 
             // Get the list of broadcast addresses for all active interfaces
-            List<InetAddress> broadcastAddresses = new ArrayList<InetAddress>(listAllBroadcastAddresses());
+            ArrayList<InetAddress> broadcastAddresses = new ArrayList<InetAddress>(listAllBroadcastAddresses());
 
             // Send the nickname to every broadcast address
             for (InetAddress address : broadcastAddresses) {
@@ -114,6 +120,11 @@ public class BroadcastingClient {
         }
     }
 
+
+    /**
+     * Releases resources associated with the client.
+     * Closes the UDP socket (if open) and the input scanner.
+     */
     public void close() {
 
         // Close the socket (in case it was still open)
@@ -125,3 +136,4 @@ public class BroadcastingClient {
         scanner.close();
     }
 }
+

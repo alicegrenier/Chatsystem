@@ -6,8 +6,8 @@ import java.util.* ;
  *
  * Represents a list of all known contacts on the network.
  *
- * This class is implemented as a Singleton, meaning there is only one
- * shared instance of ContactList across the entire application (for a single machine)
+ * This class is implemented as a thread-safe Singleton, meaning there is only one
+ * shared instance of ContactList across the entire application.
  *
  * Thread-safety is ensured by synchronizing all access methods
  * (both getters and setters) to prevent concurrent modification issues.
@@ -32,6 +32,7 @@ public final class ContactList {
      * Returns the single instance of ContactList.
      *
      * If the instance does not exist yet, it is created on first call.
+     *
      * @return The singleton instance of ContactList
      */
     public static ContactList getInstance() {
@@ -42,7 +43,7 @@ public final class ContactList {
     }
 
     /**
-     * Returns teh current list of contacts.
+     * Returns the current list of contacts.
      *
      * Synchronized to ensure safe concurrent access
      * if multiple threads try to read or modify the list.
@@ -76,7 +77,7 @@ public final class ContactList {
     }
 
     /**
-     * Gets the index of the first occurrence of the specified contact in the list.
+     * Returns the index of the specified contact within the list.
      *
      * Synchronized to prevent concurrent write conflicts.
      *
@@ -101,13 +102,13 @@ public final class ContactList {
     }
 
     /**
-     * Gets the first occurrence of the contact with the specified IP address in the list
+     * Searches for the first contact with the specified IP address.
      *
      * Synchronized to prevent concurrent write conflicts.
      *
-     * @param ip The IP address
+     * @param ip The IP address to search for
      *
-     * @return The first occurrence of the contact with the specified IP address in the list
+     * @return The matching contact, or a placeholder contact if not found
      */
     public synchronized Contact getByIpAddress(String ip) {
         Contact result = new Contact("Unfound", ip);
@@ -120,18 +121,18 @@ public final class ContactList {
     }
 
     /**
-     * Gets the first occurrence of the contact with the specified nickname in the list
+     * Searches for the first contact with the specified nickname.
      *
      * Synchronized to prevent concurrent write conflicts.
      *
-     * @param nickname The nickname
+     * @param nickname The nickname to search for
      *
-     * @return The first occurrence of the contact with the specified nickname in the list
+     * @return The matching contact, or a placeholder contact if not found
      */
     public synchronized Contact getByNickname(String nickname) {
         Contact result = new Contact(nickname, "0.0.0.0");
         for (Contact currentContact : this.contactList) {
-            if (currentContact.getIpAddress().equals(nickname)) {
+            if (currentContact.getNickname().equals(nickname)) {
                 result = currentContact ;
                 break ;
             }
@@ -140,11 +141,11 @@ public final class ContactList {
     }
 
     /**
-     * Returns a readable string representation of all contacts.
+     * Returns a readable string representation of all contacts in the list.
      *
-     * Each contact's nickname is separated by a semicolon.
+     * Each contact is formatted using its toString method and separated by a semicolon.
      *
-     * @return A formatted string containing all contact nicknames
+     * @return A formatted string containing all contacts
      */
     @Override
     public synchronized String toString() {

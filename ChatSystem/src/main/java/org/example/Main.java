@@ -1,7 +1,12 @@
 package org.example;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
+/**
+ * Entry point of the ChatSystem application
+ *
+ * This class starts both the broadcasting server and the client, allows
+ * the user to repeatedly send their nickname over the local network,
+ * and stops everything cleanly when the user enters "end".
+ */
 public class Main {
 
     public static void main(String[] args) {
@@ -17,17 +22,24 @@ public class Main {
             // Start server
             server = new BroadcastingServer();
             server.start();
+
             serverThread = new Thread(server) ;
             serverThread.start() ;
 
-            // Start client
+            // Initialize client
             client = new BroadcastingClient();
 
             // Prompt the user to enter their nickname
             String nickname = BroadcastingClient.retrieveNickname() ;
 
-            // Allow client to add as many users as desired, and change its nickname
-            // Stop when message "end" is received
+            /**
+             * Main loop :
+             * - Broadcasts the nickname to all network broadcast addresses
+             * - Sleep briefly to avoid spamming the network
+             * - Ask the user for a new nickname
+             *
+             * Loop ends when the user inputs "end"
+             */
             while (!nickname.equals("end")) {
                 BroadcastingClient.broadcastAll(nickname);
                 Thread.sleep(1000);
@@ -35,7 +47,6 @@ public class Main {
             }
 
             System.out.println("[CHATSYSTEM] Closing ChatSystem");
-
 
             // Closing server
             if (server != null) {
