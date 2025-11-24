@@ -5,11 +5,11 @@ import java.net.*;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.Objects;
-import java.util.Scanner ;
 
+import static chatsystem.Main.PORT;
 
 /**
- * BroadcastingClient
+ * UDPClient
  *
  * This class is responsible for broadcasting a user's nickname
  * over the local network using UDP packets.
@@ -17,13 +17,10 @@ import java.util.Scanner ;
  * for their nickname, and send that nickname to all devices
  * listening on a specific UDP port (1652)
  */
-public class BroadcastingClient {
+public class UDPClient {
 
     /** Shared UDP socket used for sending broadcast messages */
     private static DatagramSocket socket = null;
-
-    /** Global scanner used for retrieving name from keyboard */
-    private static Scanner scanner = new Scanner(System.in) ;
 
     /**
      * Broadcasts a single message to the specified broadcast address.
@@ -32,7 +29,7 @@ public class BroadcastingClient {
      * @param address           The broadcast address of the network interface
      * @throws IOException      If an I/O error occurs while sending
      */
-    public static void broadcast(String broadcastMessage, InetAddress address) throws IOException {
+    public static void broadcast(String broadcastMessage, InetAddress address, int port) throws IOException {
 
         // Create a new UDP socket
         socket = new DatagramSocket();
@@ -42,7 +39,7 @@ public class BroadcastingClient {
 
         // Convert the message to bytes and wrap it into a UDP datagram
         byte[] buffer = broadcastMessage.getBytes();
-        DatagramPacket packet = new DatagramPacket(buffer, buffer.length, address, 1652);
+        DatagramPacket packet = new DatagramPacket(buffer, buffer.length, address, port);
 
         // Send the UDP packet to the given broadcast address
         socket.send(packet);
@@ -81,19 +78,6 @@ public class BroadcastingClient {
         return broadcastList;
     }
 
-
-    /**
-     * Prompts the user to enter a nickname via the console.
-     *
-     * @return The nickname entered by the user
-     */
-    public static String retrieveNickname() {
-        System.out.println("[CLIENT] Please enter your nickname : ");
-        String nickname = scanner.nextLine() ;
-        return nickname ;
-    }
-
-
     /**
      * Retrieves all broadcast addresses on the local machine
      * and sends the user's nickname to each of them.
@@ -111,7 +95,7 @@ public class BroadcastingClient {
 
             // Send the nickname to every broadcast address
             for (InetAddress address : broadcastAddresses) {
-                broadcast(userNickname, address);
+                broadcast(userNickname, address, PORT);
             }
 
         } catch (Exception e) {
@@ -130,9 +114,6 @@ public class BroadcastingClient {
         if (socket != null && !socket.isClosed()) {
             socket.close();
         }
-
-        // Close the scanner
-        scanner.close();
     }
 }
 

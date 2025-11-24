@@ -1,6 +1,6 @@
 //package src/main/java/org/example ;
-import chatsystem.network.BroadcastingClient;
-import chatsystem.network.BroadcastingServer;
+import chatsystem.network.UDPClient;
+import chatsystem.network.UDPServer;
 import chatsystem.contacts.Contact;
 import chatsystem.contacts.ContactList;
 import org.junit.Assert;
@@ -22,8 +22,8 @@ import java.util.ArrayList;
 
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 public class ContactListTest {
-    BroadcastingClient client ;
-    BroadcastingServer server ;
+    UDPClient client ;
+    UDPServer server ;
     ContactList testList ;
 
     /**
@@ -32,9 +32,9 @@ public class ContactListTest {
     @Before
     public void setup(){
         try {
-            server = new BroadcastingServer() ;
+            server = new UDPServer() ;
             server.start();
-            client = new BroadcastingClient();
+            client = new UDPClient();
         } catch (Exception e) {
             System.out.println("Exception raised during tests setup");
         }
@@ -45,7 +45,7 @@ public class ContactListTest {
      */
     @Test
     public void TestA_AddingFirstContact() {
-        testList = BroadcastingServer.receiveContact("Alice", "192.168.56.1");
+        testList = UDPServer.receiveContact("Alice", "192.168.56.1");
         System.out.println(testList.toString());
         Assert.assertEquals("Testing first nickname", "Alice", testList.getContactList().get(0).getNickname());
         Assert.assertEquals("Testing first IP address", "192.168.56.1", testList.getContactList().get(0).getIpAddress());
@@ -56,7 +56,7 @@ public class ContactListTest {
      */
     @Test
     public void TestB_AddingSecondContact() {
-        testList = BroadcastingServer.receiveContact("Claire", "192.168.56.2");
+        testList = UDPServer.receiveContact("Claire", "192.168.56.2");
         System.out.println(testList.toString());
         Assert.assertEquals("Testing second nickname", "Claire", testList.getContactList().get(1).getNickname());
         Assert.assertEquals("Testing second IP address", "192.168.56.2", testList.getContactList().get(1).getIpAddress());
@@ -67,7 +67,7 @@ public class ContactListTest {
      */
     @Test
     public void TestC_NicknameUnicity() {
-        testList = BroadcastingServer.receiveContact("Kevin", "192.168.56.1");
+        testList = UDPServer.receiveContact("Kevin", "192.168.56.1");
         System.out.println(testList.toString());
         Assert.assertEquals("Testing changed nickname", "Kevin", testList.getContactList().get(0).getNickname());
     }
@@ -77,8 +77,8 @@ public class ContactListTest {
      */
     @Test
     public void TestD_AddingMultipleContactsSimultaneously() {
-        testList = BroadcastingServer.receiveContact("Carole", "192.168.56.3");
-        testList = BroadcastingServer.receiveContact("Sacha", "192.168.56.4");
+        testList = UDPServer.receiveContact("Carole", "192.168.56.3");
+        testList = UDPServer.receiveContact("Sacha", "192.168.56.4");
         System.out.println(testList.toString());
         Assert.assertEquals("Testing for Carole", "Carole", testList.getContactList().get(2).getNickname());
         Assert.assertEquals("Testing for Sacha", "Sacha", testList.getContactList().get(3).getNickname());
@@ -90,7 +90,7 @@ public class ContactListTest {
     @Test
     public void TestE_DifferentIpSamePseudo() {
         ArrayList<Contact> expectedList = new ArrayList<Contact>() ;
-        testList = BroadcastingServer.receiveContact("Sacha", "192.168.56.5");
+        testList = UDPServer.receiveContact("Sacha", "192.168.56.5");
         Contact Kevin = new Contact("Kevin", "192.168.56.1") ;
         Contact Claire = new Contact("Claire", "192.168.56.2") ;
         Contact Carole = new Contact("Carole", "192.168.56.3") ;
@@ -111,7 +111,7 @@ public class ContactListTest {
      */
     @Test
     public void TestF_SamePseudoSameIP() {
-        testList = BroadcastingServer.receiveContact("Sacha", "192.168.56.4");
+        testList = UDPServer.receiveContact("Sacha", "192.168.56.4");
         Assert.assertEquals("Testing that the length remains four", 4, testList.getContactList().size());
     }
 }
