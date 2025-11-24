@@ -1,4 +1,5 @@
-package org.example;
+package chatsystem.contacts;
+
 import java.util.* ;
 
 /**

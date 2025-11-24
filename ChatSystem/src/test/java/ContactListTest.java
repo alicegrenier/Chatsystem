@@ -1,8 +1,8 @@
 //package src/main/java/org/example ;
-import org.example.BroadcastingClient;
-import org.example.BroadcastingServer;
-import org.example.Contact;
-import org.example.ContactList;
+import chatsystem.network.BroadcastingClient;
+import chatsystem.network.BroadcastingServer;
+import chatsystem.contacts.Contact;
+import chatsystem.contacts.ContactList;
 import org.junit.Assert;
 import org.junit.Before ;
 import org.junit.FixMethodOrder;

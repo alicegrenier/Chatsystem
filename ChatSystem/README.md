@@ -73,7 +73,7 @@ mvn compile
 ```
 3. Run the application
 ```bash
-java -cp target/classes org.example.Main
+java -cp target/classes chatsystem.Main
 ```
 
 ## Testing

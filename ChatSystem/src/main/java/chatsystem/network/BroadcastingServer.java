@@ -1,4 +1,7 @@
-package org.example;
+package chatsystem.network;
+import chatsystem.contacts.Contact;
+import chatsystem.contacts.ContactList;
+
 import java.lang.* ;
 import java.io.IOException;
 import java.net.*;

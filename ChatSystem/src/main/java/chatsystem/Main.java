@@ -1,4 +1,7 @@
-package org.example;
+package chatsystem;
+
+import chatsystem.network.BroadcastingClient;
+import chatsystem.network.BroadcastingServer;
 
 /**
  * Entry point of the ChatSystem application

@@ -1,10 +1,9 @@
-package org.example;
+package chatsystem.network;
 import java.lang.* ;
 import java.io.IOException;
 import java.net.*;
 import java.util.ArrayList;
 import java.util.Enumeration;
-import java.util.List;
 import java.util.Objects;
 import java.util.Scanner ;
 
