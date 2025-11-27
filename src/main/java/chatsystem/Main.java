@@ -4,6 +4,10 @@ import chatsystem.network.UDPClient;
 import chatsystem.network.UDPServer;
 import chatsystem.network.UDPMessage ;
 
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.SocketException;
+
 /**
  * Entry point of the ChatSystem application
  *
@@ -17,31 +21,41 @@ public class Main {
 
     public static void main(String[] args) {
 
-        UDPServer UDPserver = null ;
-        UDPClient client = null ;
-
         System.out.println("[CHATSYSTEM] Welcome to your ChatSystem !");
 
         try {
 
             // Start server
-            UDPserver = new UDPServer(PORT); //PORT
-            UDPserver.start();
+            UDPServer server = new UDPServer(PORT); //PORT
+            server.start();
 
-            UDPserver.addObserver(new UDPServer.Observer() {
+            //Observer on the server
+            server.addObserver(new UDPServer.Observer() {
                 @Override
                 public void handleUDPMessage(UDPMessage received) {
-                    System.out.println("[CHATSYSTEM] Received UDP Message : " + received.content);
+                    if (received.content.equals("q") | received.content.equals("Q")) {
+                        System.out.println("[CHATSYSTEM] Closing ChatSystem");
+                        server.setRunning(false);
+                    } else {
+                        System.out.println("[CHATSYSTEM] " + received);
+                    }
                 }
             });
 
-            System.out.println("[CHATSYSTEM] Closing ChatSystem");
 
+        } catch (SocketException e) {
 
-        } catch (Exception e) {
+            System.out.println("[CHATSYSTEM] Could not start UDP server : " + e.getMessage());
+            System.exit(1);
 
-            System.out.println("[CHATSYSTEM] Exception raised in Main : " + e.getMessage());
+        }
 
+        try {
+            UDPClient.broadcastAll("HELLO", PORT); ;
+            UDPClient.broadcastAll("HELLO1", PORT); ;
+            UDPClient.send(InetAddress.getLocalHost(), "q", PORT) ;
+        } catch (IOException e) {
+            throw new RuntimeException() ;
         }
     }
 }

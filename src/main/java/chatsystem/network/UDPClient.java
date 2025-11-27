@@ -4,18 +4,10 @@ import java.io.IOException;
 import java.net.*;
 import java.util.ArrayList;
 import java.util.Enumeration;
-import java.util.Objects;
-
-import static chatsystem.Main.PORT;
 
 /**
  * UDPClient
- *
- * This class is responsible for broadcasting a user's nickname
- * over the local network using UDP packets.
- * It can find all available broadcast addresses, prompt the user
- * for their nickname, and send that nickname to all devices
- * listening on a specific UDP port (1652)
+ * Provides utility methods to send UDP messages including broadcasting
  */
 public class UDPClient {
 
@@ -23,13 +15,29 @@ public class UDPClient {
     private static DatagramSocket socket = null;
 
     /**
+     * Sends a UDP message on the given address and port.
+     */
+    public static void send(InetAddress address, String message, int port) throws IOException {
+        socket = new DatagramSocket() ;
+        byte[] buff = message.getBytes();
+        DatagramPacket packet = new DatagramPacket(buff, buff.length, address, port);
+        socket.send(packet);
+        socket.close();
+    }
+
+    public static void sendLocalHost(String message, int port) throws IOException {
+        UDPClient.send(InetAddress.getLocalHost(), message, port);
+    }
+
+
+    /**
      * Broadcasts a single message to the specified broadcast address.
      *
-     * @param broadcastMessage  The message to send (e.g., user's nickname)
+     * @param message  The message to send
      * @param address           The broadcast address of the network interface
      * @throws IOException      If an I/O error occurs while sending
      */
-    public static void broadcast(String broadcastMessage, InetAddress address, int port) throws IOException {
+    public static void sendBroadcast(String message, InetAddress address, int port) throws IOException {
 
         // Create a new UDP socket
         socket = new DatagramSocket();
@@ -38,7 +46,7 @@ public class UDPClient {
         socket.setBroadcast(true);
 
         // Convert the message to bytes and wrap it into a UDP datagram
-        byte[] buffer = broadcastMessage.getBytes();
+        byte[] buffer = message.getBytes();
         DatagramPacket packet = new DatagramPacket(buffer, buffer.length, address, port);
 
         // Send the UDP packet to the given broadcast address
@@ -70,10 +78,12 @@ public class UDPClient {
             }
 
             // For each interface, extract its broadcast address (if any)
-            networkInterface.getInterfaceAddresses().stream()
-                    .map(a -> a.getBroadcast())
-                    .filter(Objects::nonNull)
-                    .forEach(broadcastList::add);
+            for (InterfaceAddress addr : networkInterface.getInterfaceAddresses()) {
+                InetAddress broadcast = addr.getBroadcast();
+                if (broadcast != null) {
+                    broadcastList.add(broadcast);
+                }
+            }
         }
         return broadcastList;
     }
@@ -95,7 +105,7 @@ public class UDPClient {
 
             // Send the nickname to every broadcast address
             for (InetAddress address : broadcastAddresses) {
-                broadcast(message, address, port);
+                sendBroadcast(message, address, port);
             }
 
         } catch (Exception e) {
@@ -103,17 +113,5 @@ public class UDPClient {
         }
     }
 
-
-    /**
-     * Releases resources associated with the client.
-     * Closes the UDP socket (if open) and the input scanner.
-     */
-    public void close() {
-
-        // Close the socket (in case it was still open)
-        if (socket != null && !socket.isClosed()) {
-            socket.close();
-        }
-    }
 }
 

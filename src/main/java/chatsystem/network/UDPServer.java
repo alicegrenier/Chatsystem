@@ -1,39 +1,29 @@
 package chatsystem.network;
 
-import java.lang.* ;
 import java.io.IOException;
+import java.lang.* ;
 import java.net.*;
 import java.util.* ;
-
 
 /**
  * UDPServer
  *
- * This class represents a UDP server that listens for broadcast messages
- * sent by clients on the local network.
- *
- * Each message received is treated as a nickname and stored in a ContactList.
- * If the server receives the message "end", it stops listening and shuts down.
- *
- * The server runs as a separate thread, allowing it to listen continuously
- * without blocking other parts of the program.
- *
- * If a received packet contains the nickname of an already-known
- * contact, the entry is ignored or updated depending on whether the
- * IP address matches an existing contact.
+ * Creates a UDP server that once started listens indefinitely on a given port.
  */
 public class UDPServer extends Thread {
 
 
-    /** UDP socket used for receiving and sending datagram packets */
+    /** UDP socket used for receiving UDP packets*/
     private final DatagramSocket socket;
 
-
-    //Observer interface
+    /** Interface that observers of the UDP server must implement */
     public interface Observer {
+
+        /**Method that is called each time a message is received*/
         void handleUDPMessage(UDPMessage received);
     }
 
+    //List of Observers
     private final ArrayList<Observer> observers = new ArrayList<Observer>();
 
     public void addObserver(Observer observer) {
@@ -43,13 +33,13 @@ public class UDPServer extends Thread {
     }
 
     /** Boolean flag controlling the server's main loop */
-    private volatile boolean running = true ;
+    private boolean running = true ; //volatile ?
 
 
     /**
      * Constructor: initializes the UDP socket bound to a given port.
-     * This port must match the one used by the broadcastingClient for sending.
      *
+     * @param port the port to use for the new socket
      * @throws SocketException if the socket cannot be created or bound to the port
      */
     public UDPServer(int port) throws SocketException {
@@ -71,6 +61,8 @@ public class UDPServer extends Thread {
         while (running) {
 
             try {
+
+                //New buffer
                 byte[] buff = new byte[1024];
 
                 // Prepare a packet to receive incoming data (up to 256 bytes)
@@ -79,31 +71,32 @@ public class UDPServer extends Thread {
                 // Wait until a packet is received (blocking call)
                 socket.receive(packet);
 
+                // Convert the raw bytes into a readable string
+                String content = new String(packet.getData(), 0, packet.getLength());
+
+                //System.out.println("Received : " + content) ;
+
                 // Extract sender information
                 InetAddress senderAddress = packet.getAddress();
 
-                // Convert the raw bytes into a readable string
-                String message = new String(packet.getData(), 0, packet.getLength());
+                //Create a UDPMessage object from the packet received
+                UDPMessage receivedMessage = new UDPMessage(content, senderAddress) ;
 
-                UDPMessage received = new UDPMessage(message, senderAddress) ;
-
-                for (Observer obs : this.observers){
-                    synchronized (this.observers) {
-                        obs.handleUDPMessage(received);
+                //Handle the received packet from the observers
+                synchronized (this.observers) {
+                    for (Observer obs : this.observers){
+                        obs.handleUDPMessage(receivedMessage);
                     }
                 }
 
-                System.out.println("Received : " + received) ;
-
-
-            } catch (Exception e) {
+            } catch (IOException e) {
                 System.out.println("[UDP_SERVER] Exception raised while running UDPServer : " + e.getMessage());
             }
         }
 
         // When the loop ends, close the UDP socket
         socket.close();
-        // System.out.println("[SERVER] socket closed in server");
+        System.out.println("[SERVER] socket closed in server");
 
     }
 
@@ -115,9 +108,5 @@ public class UDPServer extends Thread {
     public void setRunning(boolean state) {
         this.running = state ;
     }
-
-
-
-
 }
 
