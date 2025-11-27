@@ -84,10 +84,10 @@ public class UDPClient {
      * This effectively announces the user to all devices
      * on the local network that are listening on port 1652.
      *
-     * @param userNickname the nickname to broadcast
+     * @param message the message to broadcast
      * @throws IOException if sending a broadcast packet fails
      */
-    public static void broadcastAll(String userNickname) throws IOException {
+    public static void broadcastAll(String message, int port) throws IOException {
         try {
 
             // Get the list of broadcast addresses for all active interfaces
@@ -95,7 +95,7 @@ public class UDPClient {
 
             // Send the nickname to every broadcast address
             for (InetAddress address : broadcastAddresses) {
-                broadcast(userNickname, address, PORT);
+                broadcast(message, address, port);
             }
 
         } catch (Exception e) {
