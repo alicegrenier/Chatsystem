@@ -1,6 +1,5 @@
 package chatsystem.network;
 
-import java.net.InetAddress;
 import java.util.Objects;
 
 /**
@@ -9,9 +8,9 @@ import java.util.Objects;
 public class UDPMessage {
 
     public final String content ;
-    public final InetAddress senderAddress ;
+    public final String senderAddress ;
 
-    public UDPMessage(String content, InetAddress senderAddress) {
+    public UDPMessage(String content, String senderAddress) {
         this.content = content ;
         this.senderAddress = senderAddress ;
     }
@@ -20,7 +19,7 @@ public class UDPMessage {
         return this.content ;
     }
 
-    public InetAddress getSenderAddress() {
+    public String getSenderAddress() {
         return this.senderAddress ;
     }
 

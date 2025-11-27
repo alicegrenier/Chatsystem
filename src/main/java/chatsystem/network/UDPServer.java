@@ -7,7 +7,6 @@ import java.util.* ;
 
 /**
  * UDPServer
- *
  * Creates a UDP server that once started listens indefinitely on a given port.
  */
 public class UDPServer extends Thread {
@@ -49,7 +48,6 @@ public class UDPServer extends Thread {
     /**
      * Main server loop: continuously listens for incoming UDP packets
      * on a given and processes each received message.
-     *
      * If the received message equals "end", the server stops running.
      * Otherwise, it treats the message as a contact nickname and updates
      * the shared ContactList accordingly.
@@ -80,7 +78,7 @@ public class UDPServer extends Thread {
                 InetAddress senderAddress = packet.getAddress();
 
                 //Create a UDPMessage object from the packet received
-                UDPMessage receivedMessage = new UDPMessage(content, senderAddress) ;
+                UDPMessage receivedMessage = new UDPMessage(content, senderAddress.toString()) ;
 
                 //Handle the received packet from the observers
                 synchronized (this.observers) {

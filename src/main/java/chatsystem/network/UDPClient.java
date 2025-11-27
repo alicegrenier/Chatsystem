@@ -95,9 +95,8 @@ public class UDPClient {
      * on the local network that are listening on port 1652.
      *
      * @param message the message to broadcast
-     * @throws IOException if sending a broadcast packet fails
      */
-    public static void broadcastAll(String message, int port) throws IOException {
+    public static void broadcastAll(String message, int port) {
         try {
 
             // Get the list of broadcast addresses for all active interfaces
