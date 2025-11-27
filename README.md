@@ -1,5 +1,3 @@
-**Please go to ChatSystem repository to get the full project as described below.**
-
 # ChatSystem
 
 Provides a software library to handle the discovery of contacts in the local network with the following features :
@@ -92,4 +90,4 @@ mvn test
 
 ## Authors
 **Alice GRENIER** : grenie@insa-toulouse.fr
-**Claire ALIX** : cali@insa-tooulouse.fr
+**Claire ALIX** : cali@insa-toulouse.fr
