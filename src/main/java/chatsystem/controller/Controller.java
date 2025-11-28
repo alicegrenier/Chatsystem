@@ -28,4 +28,5 @@ public class Controller {
             contacts.changeNickname(message.content, message.senderAddress);
         }
     }
+
 }

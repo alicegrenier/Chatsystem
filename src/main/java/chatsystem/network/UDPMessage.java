@@ -9,10 +9,13 @@ public class UDPMessage {
 
     public final String content ;
     public final String senderAddress ;
+    //public final int messageType;
+
 
     public UDPMessage(String content, String senderAddress) {
         this.content = content ;
         this.senderAddress = senderAddress ;
+        //this.messageType = messageType ;
     }
 
     public String getContent() {
@@ -22,6 +25,7 @@ public class UDPMessage {
     public String getSenderAddress() {
         return this.senderAddress ;
     }
+
 
     @Override
     public String toString() {

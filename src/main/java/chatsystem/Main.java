@@ -6,6 +6,7 @@ import chatsystem.ui.Display;
 import chatsystem.network.UDPClient;
 import chatsystem.network.UDPServer;
 import chatsystem.network.UDPMessage ;
+import chatsystem.ui.Request;
 
 import java.io.IOException;
 import java.net.InetAddress;
@@ -69,7 +70,26 @@ public class Main {
 
         }
 
+        String nickname = Request.askForANickname() ;
         try {
+            UDPClient.send(InetAddress.getByName("255.255.255.255"),nickname, PORT);
+            while (true) {
+                Thread.sleep(1000) ;
+                String action = Request.askForNextAction() ;
+                if  (action.equals("Q") | action.equals("q")) {
+                    UDPClient.send(InetAddress.getByName("255.255.255.255"),"q", PORT);
+                    break ;
+                } else {
+                    if (action.equals("c") | action.equals("C")) {
+
+                    }
+                }
+            }
+        } catch (IOException | InterruptedException e) {
+            System.out.println("[CHATSYSTEM] " + e.getMessage());
+        }
+
+        /*try {
             UDPClient.send(InetAddress.getByName("127.0.0.1"), "alice", PORT);
             UDPClient.send(InetAddress.getByName("127.0.0.1"), "bob", PORT);
             UDPClient.send(InetAddress.getByName("127.0.0.1"), "alice", PORT);
@@ -77,5 +97,7 @@ public class Main {
         } catch (IOException e) {
             throw new RuntimeException() ;
         }
+
+         */
     }
 }
