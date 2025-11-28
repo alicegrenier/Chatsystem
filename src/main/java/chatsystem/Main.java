@@ -2,6 +2,7 @@ package chatsystem;
 
 import chatsystem.controller.ClosingChatSystem;
 import chatsystem.controller.Controller;
+import chatsystem.ui.Display;
 import chatsystem.network.UDPClient;
 import chatsystem.network.UDPServer;
 import chatsystem.network.UDPMessage ;
@@ -22,7 +23,8 @@ public class Main {
 
     public static void main(String[] args) {
 
-        System.out.println("[CHATSYSTEM] Welcome to your ChatSystem !");
+        //System.out.println("[CHATSYSTEM] Welcome to your ChatSystem !");
+        Display.initialize();
 
         try {
 

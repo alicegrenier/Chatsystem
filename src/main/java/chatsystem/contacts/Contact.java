@@ -19,7 +19,6 @@ public class Contact {
         this.ipAddress = init_ipaddress ;
     }
 
-
     public String getNickname() {
         return this.nickname ;
     }

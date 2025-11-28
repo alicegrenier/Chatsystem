@@ -18,6 +18,19 @@ public final class ContactList {
     /** Internal list storing Contact objects */
     private ArrayList<Contact> contactList ;
 
+
+    public interface Observer {
+        void handleNewContact(Contact contact);
+        //void handleContactRemoved(Contact contact);
+        void handleNicknameChanged(Contact contact, String previousNickname) ;
+    }
+
+    ArrayList<Observer> observers = new ArrayList<Observer>() ;
+
+    public void addObserver(Observer observer) {
+        this.observers.add(observer) ;
+    }
+
     /**
      * Private constructor - prevents external instantiation.
      * Initializes an empty contact list.
@@ -60,6 +73,9 @@ public final class ContactList {
             throw new IPAddressAlreadyAssigned(contact.getIpAddress());
         } else {
             this.contactList.add(contact) ;
+            for (Observer obs : this.observers) {
+                obs.handleNewContact(contact);
+            }
         }
 
     }
@@ -86,6 +102,9 @@ public final class ContactList {
         for (Contact contact : this.contactList) {
             if (contact.getIpAddress().equals(ipAddress)){
                 contact.setNickname(newNickname) ;
+                for (Observer obs : this.observers) {
+                    obs.handleNicknameChanged(contact, newNickname);
+                }
             }
         }
     }
