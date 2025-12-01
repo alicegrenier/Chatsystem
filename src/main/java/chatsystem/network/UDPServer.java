@@ -77,8 +77,10 @@ public class UDPServer extends Thread {
                 // Extract sender information
                 InetAddress senderAddress = packet.getAddress();
 
-                //Create a UDPMessage object from the packet received
+                // Create a UDPMessage object from the packet received
                 UDPMessage receivedMessage = new UDPMessage(content, senderAddress.toString()) ;
+                // Analyze message content
+                receivedMessage.analyzeMessageContent();
 
                 //Handle the received packet from the observers
                 synchronized (this.observers) {

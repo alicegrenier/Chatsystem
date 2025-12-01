@@ -1,5 +1,6 @@
 package chatsystem.network;
 
+import java.net.InetAddress;
 import java.util.Objects;
 
 /**
@@ -9,13 +10,18 @@ public class UDPMessage {
 
     public final String content ;
     public final String senderAddress ;
-    //public final int messageType;
+    private int messageType;
+    // 0 -> default code
+    // 1 -> quit Chatsystem
+    // 2 -> change nickname
+    // 3 -> nickname
 
 
     public UDPMessage(String content, String senderAddress) {
         this.content = content ;
         this.senderAddress = senderAddress ;
-        //this.messageType = messageType ;
+        this.messageType = 0 ; // default code
+
     }
 
     public String getContent() {
@@ -24,6 +30,22 @@ public class UDPMessage {
 
     public String getSenderAddress() {
         return this.senderAddress ;
+    }
+
+    public int getMessageType() {
+        return this.messageType ;
+    }
+
+    public void analyzeMessageContent() {
+        if  (this.content.equals("Q") | this.content.equals("q")) {
+            this.messageType = 1 ;
+        } else if (this.content.equals("c") | this.content.equals("C")) {
+            this.messageType = 2 ;
+        } else {
+            this.messageType = 3 ;
+        }
+
+
     }
 
 
