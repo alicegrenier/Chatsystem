@@ -33,7 +33,7 @@ public class Main {
             UDPServer server = new UDPServer(PORT); //PORT
             server.start();
 
-            //Observer on the server
+
             /*
             server.addObserver(new UDPServer.Observer() {
                 @Override
@@ -49,6 +49,7 @@ public class Main {
 
             */
 
+            //Observer on the server
             server.addObserver(new UDPServer.Observer() {
                 @Override
                 public void handleUDPMessage(UDPMessage received) {
@@ -62,6 +63,24 @@ public class Main {
                 }
             }) ;
 
+            String nickname = Request.askForANickname() ;
+            try {
+                UDPClient.send(InetAddress.getByName("255.255.255.255"),nickname, PORT);
+                while (true) {
+                    Thread.sleep(1000) ;
+                    String action = Request.askForNextAction() ;
+                    if  (action.equals("Q") | action.equals("q")) {
+                        UDPClient.send(InetAddress.getByName("255.255.255.255"),action, PORT);
+                        break ;
+                    } else {
+                        if (action.equals("c") | action.equals("C")) {
+                            break ;
+                        }
+                    }
+                }
+            } catch (IOException | InterruptedException e) {
+                System.out.println("[CHATSYSTEM] " + e.getMessage());
+            }
 
         } catch (SocketException e) {
 
@@ -70,24 +89,7 @@ public class Main {
 
         }
 
-        String nickname = Request.askForANickname() ;
-        try {
-            UDPClient.send(InetAddress.getByName("255.255.255.255"),nickname, PORT);
-            while (true) {
-                Thread.sleep(1000) ;
-                String action = Request.askForNextAction() ;
-                if  (action.equals("Q") | action.equals("q")) {
-                    UDPClient.send(InetAddress.getByName("255.255.255.255"),"q", PORT);
-                    break ;
-                } else {
-                    if (action.equals("c") | action.equals("C")) {
 
-                    }
-                }
-            }
-        } catch (IOException | InterruptedException e) {
-            System.out.println("[CHATSYSTEM] " + e.getMessage());
-        }
 
         /*try {
             UDPClient.send(InetAddress.getByName("127.0.0.1"), "alice", PORT);
