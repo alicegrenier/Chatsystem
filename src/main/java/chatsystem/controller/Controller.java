@@ -39,4 +39,8 @@ public class Controller {
         }*/
     }
 
+public void handleContactConnectionMessage(UDPMessage message) {
+
+}
+
 }
