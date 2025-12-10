@@ -1,35 +1,44 @@
 package chatsystem.network;
-import java.net.* ;
-import java.io.* ;
+
+import java.io.IOException ;
+import java.net.Socket;
+
+/**
+ * TCPClient class is responsible for initiating out connexions with other users.
+ * It creates a session if the connexion has succeded and gives the lead to the session.
+ */
 
 public class TCPClient {
 
-    private Socket clientSocket ;
-    private PrintWriter out ;
-    private BufferedReader in ;
+    /**
+     * Tries to establish a TCP connexion with a distant user.
+     *
+     * @param ipAddress Distant user IP address
+     * @param port      The port on which the distant user is listening
+     *                  (must match the port on which the TCPServer is listening)
+     * @param listener  The interface that will be notified when receiving messages on this connexion
+     * @return The active MessagingSession created from the TCP connexion
+     * @throws IOException If connexion fails (unfound host, connexion refused...)
+     */
+    public MessagingSession connect(String ipAddress, int port, MessageListener listener) throws IOException {
+        System.out.println("Trying to connect to " + ipAddress + ":" + port + "...");
 
-    public void startMessagingSession(String ip, int port) throws IOException {
-        clientSocket = new Socket(ip, port) ;
+        // Socket creation, provokes a 3-way TCP handshake
+        Socket socket = new Socket(ipAddress, port);
+        System.out.println("Connexion succeded !");
 
-        //Initialiser les flux d'entrée/sortie
-        out = new PrintWriter(clientSocket.getOutputStream(), true) ;
-        in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream())) ;
-    }
+        //Create a new MessagingSession from the socket (a new thread to handling receiving and sending messages)
+        MessagingSession session = new MessagingSession(socket , listener) ;
 
-    public String sendMessage(String message) throws IOException {
-        out.println(message); // Envoi du message au serveur
+        //Adding the new session to the list handled by the sever
+        //To be able to find the session again and close it properly later
+        TCPServer.addSession(session) ;
 
-        // Comme votre serveur fait un "echo" (il répond),
-        // le client doit lire cette réponse pour ne pas bloquer.
-        String resp = in.readLine();
-        return resp;
-    }
+        //Starts the session's thread
+        //The application listens continuously the messages coming from this peer
+        session.start() ;
 
-    public void stopConnection() throws IOException {
-        in.close() ;
-        out.close() ;
-        clientSocket.close() ;
-
+        return session ;
     }
 
 }

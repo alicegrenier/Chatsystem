@@ -1,54 +1,46 @@
 package chatsystem.network;
-import java.net.* ;
-import java.io.* ;
+import java.net.ServerSocket ;
+import java.io.IOException ;
+import java.net.Socket;
+import java.util.ArrayList ;
 
-public class TCPServer {
+public class TCPServer extends Thread {
 
-    private ServerSocket serverSocket ;
+    int port ;
+    MessageListener listener ;
+    boolean isRunning = true ;
+    public static ArrayList<MessagingSession> openedSessions = new ArrayList<>() ;
 
-    public void start(int port) throws IOException {
-        serverSocket = new ServerSocket(port) ;
-        while(true){
-            new ClientHandler(serverSocket.accept()).start() ;
-        }
-
+    public TCPServer(int port, MessageListener messageListener) {
+        this.port = port ;
+        this.listener = messageListener ;
     }
 
-    private static class ClientHandler extends Thread {
-        private Socket clientSocket ;
-        private PrintWriter out ;
-        private BufferedReader in ;
+    public static synchronized void addSession(MessagingSession messagingSession) {
+        openedSessions.add(messagingSession) ;
+    }
 
-        public ClientHandler(Socket socket) {
-            this.clientSocket = socket ;
-        }
+    @Override
+    public void run() {
+        try (ServerSocket serverSocket = new ServerSocket(port)) {
+            System.out.println("Server listening on port " + port);
+            while(isRunning) {
+                //Blocking call until a new connexion is received
+                Socket clientSocket = serverSocket.accept() ;
+                System.out.println("New connexion accepted from " + clientSocket.getInetAddress());
 
-        public void run() {
-            try {
-                out = new PrintWriter(clientSocket.getOutputStream(), true) ;
-                in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream())) ;
-
-                String inputLine;
-                while ((inputLine = in.readLine()) != null) {
-                    if (".".equals(inputLine)) {
-                        out.println("bye");
-                        break;
-                    }
-                    out.println(inputLine);
-                }
-
-                in.close();
-                out.close();
-                clientSocket.close();
-            } catch (Exception e){
-                System.out.println(e) ;
+                //New session to handle the chat
+                MessagingSession session = new MessagingSession(clientSocket, listener) ;
+                session.start() ; //Starts the listening thread
+                addSession(session) ;
             }
-
+        } catch (IOException e) {
+            System.out.println("TCPServer Error: " + e.getMessage());
         }
     }
 
-    public void stop() throws IOException {
-        serverSocket.close() ;
+    public void stopServer() {
+        isRunning = false ;
     }
-
+    
 }

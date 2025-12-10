@@ -1,7 +1,7 @@
 package chatsystem;
 
 import chatsystem.controller.ClosingChatSystem;
-import chatsystem.controller.Controller;
+import chatsystem.controller.UDPServerController;
 import chatsystem.ui.Display;
 import chatsystem.network.UDPClient;
 import chatsystem.network.UDPServer;
@@ -54,7 +54,7 @@ public class Main {
                 @Override
                 public void handleUDPMessage(UDPMessage received) {
                     try {
-                        Controller.handleContactDiscoveryMessage(received);
+                        UDPServerController.handleContactDiscoveryMessage(received);
                     } catch (ClosingChatSystem e){
                         server.setRunning(false);
                     } catch (Exception e) {

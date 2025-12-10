@@ -1,12 +1,8 @@
 package chatsystem.controller;
 
-import chatsystem.contacts.ContactList;
-import chatsystem.contacts.IPAddressAlreadyAssigned;
-import chatsystem.contacts.NicknameAlreadyExists;
 import chatsystem.network.UDPMessage;
-import chatsystem.contacts.Contact ;
 
-public class Controller {
+public class UDPServerController {
 
     public static void handleContactDiscoveryMessage(UDPMessage message) throws ClosingChatSystem {
         switch (message.getMessageType()) {

@@ -29,4 +29,12 @@ public class Display implements ContactList.Observer{
                 previousNickname + ")") ;
         displayContactList();
     }
+
+    public boolean checkNicknameAvailability(String nickname) {
+        if(ContactList.getInstance().hasNickname(nickname)) { // Nickname already in the list
+            return false ;
+        } else { // Nickname not in the list
+            return true ;
+        }
+    }
 }
