@@ -17,7 +17,7 @@ public class UDPTests {
         server.addObserver(new UDPServer.Observer() {
             @Override
             public void handleUDPMessage(UDPMessage msg){
-                System.out.println("received" + msg.content);
+                System.out.println("received " + msg.content);
                 receivedMessages.add(msg.content);
             }
         }) ;

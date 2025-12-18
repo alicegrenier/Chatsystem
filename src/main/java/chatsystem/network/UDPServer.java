@@ -13,7 +13,7 @@ public class UDPServer extends Thread {
 
 
     /** UDP socket used for receiving UDP packets*/
-    private final DatagramSocket socket;
+    private DatagramSocket socket;
 
     /** Interface that observers of the UDP server must implement */
     public interface Observer {
@@ -42,7 +42,12 @@ public class UDPServer extends Thread {
      * @throws SocketException if the socket cannot be created or bound to the port
      */
     public UDPServer(int port) throws SocketException {
-        socket = new DatagramSocket(port);
+        try {
+            InetAddress bindInterface = findInterface() ;
+            socket = new DatagramSocket(port, bindInterface);
+        } catch (UnknownHostException e) {
+            System.out.println("[UDP-Server] Could not find any interface");
+        }
     }
 
     /**
@@ -99,6 +104,23 @@ public class UDPServer extends Thread {
         System.out.println("[SERVER] socket closed in server");
 
     }
+
+
+
+    private InetAddress findInterface() throws SocketException, UnknownHostException {
+        List<NetworkInterface> interfaces = Collections.list(NetworkInterface.getNetworkInterfaces());
+        for  (NetworkInterface networkInterface : interfaces) {
+            if (networkInterface.isLoopback() || !networkInterface.isUp() || networkInterface.isVirtual()) continue ;
+
+            for (InetAddress address : Collections.list(networkInterface.getInetAddresses())) {
+                if (address instanceof Inet4Address) {
+                    return address ;
+                }
+            }
+        }
+        return InetAddress.getByName("0.0.0.0");
+    }
+
 
     /**
      * Starts or stops the server loop.

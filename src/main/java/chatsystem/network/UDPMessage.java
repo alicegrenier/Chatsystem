@@ -1,5 +1,7 @@
 package chatsystem.network;
 
+import chatsystem.contacts.Contact;
+
 import java.net.InetAddress;
 import java.util.Objects;
 
@@ -44,8 +46,10 @@ public class UDPMessage {
         } else {
             this.messageType = 3 ;
         }
+    }
 
-
+    public Contact getContact() {
+        return new Contact(this.content, this.senderAddress) ;
     }
 
 

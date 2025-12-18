@@ -3,9 +3,22 @@ import java.util.*;
 
 public class ResultValidation {
 
-    private final boolean isValid ;
+    private final int isValid ;
 
-    public ResultValidation(boolean isValid) {
+    // default value = uninitialized
+    public ResultValidation() {
+        this.isValid = 0 ;
+    }
+
+    // initialized
+    // 1 = nickname already taken ==> refresh form
+    // 2 = nickname available ==> access main window
+    public ResultValidation(int isValid) {
         this.isValid = isValid ;
+    }
+
+    public boolean isTaken()
+    {
+        return isValid == 1 ;
     }
 }

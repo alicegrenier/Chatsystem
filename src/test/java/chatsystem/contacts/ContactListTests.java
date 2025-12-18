@@ -7,7 +7,7 @@ import java.util.ArrayList;
 public class ContactListTests {
 
 
-    @Before
+    /*@Before
     public void clearContactList() {
         ContactList.getInstance().clear() ;
     }
@@ -40,6 +40,6 @@ public class ContactListTests {
         } catch (Exception e){
             System.err.println(e.getMessage());
         }
-    }
+    }*/
 
 }

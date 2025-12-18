@@ -80,6 +80,10 @@ public final class ContactList {
 
     }
 
+    public synchronized void removeContact(Contact contact) {
+        this.contactList.remove(contact) ;
+    }
+
     public synchronized boolean hasNickname(String nickname) {
         for (Contact contact : this.contactList) {
             if (contact.getNickname().equals(nickname)){

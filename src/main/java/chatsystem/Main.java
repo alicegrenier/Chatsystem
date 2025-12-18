@@ -50,7 +50,7 @@ public class Main {
             */
 
             //Observer on the server
-            server.addObserver(new UDPServer.Observer() {
+            /*server.addObserver(new UDPServer.Observer() {
                 @Override
                 public void handleUDPMessage(UDPMessage received) {
                     try {
@@ -61,7 +61,7 @@ public class Main {
                         System.out.println("[CHATSYSTEM] " + e.getMessage());
                     }
                 }
-            }) ;
+            }) ;*/
 
             String nickname = Request.askForANickname() ;
             try {
