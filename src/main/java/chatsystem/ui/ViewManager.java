@@ -22,9 +22,9 @@ public class ViewManager {
         } else if (actionListener.toDo == 2) {
             System.out.println("[VIEW MANAGER] value of toDo should be 2, is " + actionListener.toDo);
             launchMainWindow(viewConnection.getUsernameEntered()) ;
-        } else { // if errors, refresh window
+        } /*else { // if errors, refresh window
             refreshViewConnection();
-        }
+        }*/
     }
 
     public static void refreshViewConnection() {

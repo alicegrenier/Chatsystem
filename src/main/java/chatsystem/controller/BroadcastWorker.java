@@ -31,6 +31,21 @@ public class BroadcastWorker extends SwingWorker<ResultValidation, Void> {
             this.server = new UDPServer(1652); //PORT
             this.client = new UDPClient() ;
             server.start();
+
+            //Observer on the server
+            System.out.println("[BROADCAST WORKER] Adding observer on the server ");
+            this.server.addObserver(new UDPServer.Observer() {
+                @Override
+                public void handleUDPMessage(UDPMessage received) {
+                    try {
+                        UDPServerController.handleContactDiscoveryMessage(received, contactList);
+                        System.out.println("[BROADCAST WORKER] In handleUDPMessage");
+                    } catch (Exception e) {
+                        System.out.println("[CONTROLLER] " + e.getMessage());
+                    }
+                }
+            }) ;
+
             System.out.println("[BROADCAST WORKER] UDP server launched ");
         } catch (Exception e) {
             System.out.println("[CONTROLLER] " + e.getMessage()) ;
@@ -45,27 +60,13 @@ public class BroadcastWorker extends SwingWorker<ResultValidation, Void> {
         try{
             // envoi du broadcast
             UDPClient.broadcastAll(nicknameToSend,  1652) ;
-            // boucle d'écoute
-            long startTime = System.currentTimeMillis() ;
-            long timeout = 10000 ;
-            int i = 0 ;
-            System.out.println("[BROADCAST WORKER] Entering waiting loop");
-            while(System.currentTimeMillis() - startTime < timeout) {
-                i++;
+
+            /*System.out.println("[BROADCAST WORKER] Entering waiting loop");
+            while() {
             }
-            System.out.println("[BROADCAST WORKER] waiting loop over");
-            //Observer on the server
-            this.server.addObserver(new UDPServer.Observer() {
-                @Override
-                public void handleUDPMessage(UDPMessage received) {
-                    try {
-                        UDPServerController.handleContactDiscoveryMessage(received, contactList);
-                        System.out.println("[BROADCAST WORKER] In handleUDPMessage");
-                    } catch (Exception e) {
-                        System.out.println("[CONTROLLER] " + e.getMessage());
-                    }
-                }
-            }) ;
+            System.out.println("[BROADCAST WORKER] waiting loop over");*/
+
+            // le server doit handle udp message
 
             // détermination du résultat final
             if (contactList.hasNickname(nicknameToSend)) {

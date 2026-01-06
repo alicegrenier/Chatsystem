@@ -93,6 +93,7 @@ public class UDPServer extends Thread {
                 synchronized (this.observers) {
                     for (Observer obs : this.observers){
                         obs.handleUDPMessage(receivedMessage);
+                        // notify
                         System.out.println("[UDP-Server] received packet handled by observer");
                     }
                 }
