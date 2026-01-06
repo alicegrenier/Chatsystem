@@ -6,27 +6,33 @@ import java.awt.event.ActionListener;
 
 public class ViewManager {
 
-    public ViewConnection viewConnection ;
+    public static ViewConnection viewConnection ;
 
-    public ViewMenu viewMenu ;
+    public static ViewMenu viewMenu ;
 
-    public void launchViewConnection() {
+    public static void launchViewConnection() {
         viewConnection = new ViewConnection() ;
         ControllerView actionListener = new ControllerView(viewConnection) ;
         viewConnection.addConnectionListener(actionListener) ;
         if(actionListener.toDo == 1) {
             refreshViewConnection() ;
-        } else {
-            launchMainWindow() ;
+        } else if (actionListener.toDo == 2) {
+            launchMainWindow(viewConnection.getUsernameEntered()) ;
+        } else { // if errors, refresh window
+            refreshViewConnection();
         }
     }
 
-    public void refreshViewConnection() {
+    public static void refreshViewConnection() {
         viewConnection.refreshWindow() ;
     }
 
-    public void launchMainWindow() {
+    public static void launchMainWindow(String nickname) {
         viewMenu = new ViewMenu() ;
-        viewMenu.openMainWindow("Alice") ;
+        viewMenu.openMainWindow(nickname) ;
+    }
+
+    public static void main(String[] args) {
+        launchViewConnection() ;
     }
 }

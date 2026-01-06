@@ -15,13 +15,17 @@ public class ViewConnection extends JFrame{
 
     private JButton logInButton ;
 
+    private JLabel label ;
+
+    private JPanel panel ;
+
     public ViewConnection() {
         // Create the window.
         super(connectionWindowTitle) ;
 
         // Initializing components
-        this.username = new JTextField(15) ;
-        this.logInButton = new JButton("Login") ;
+        this.username = new JTextField(15) ; // champ prénom
+        this.logInButton = new JButton("Login") ; // bouton de connexion
         this.logInButton.setActionCommand("LOG_IN") ;
 
         // Set up the window
@@ -32,12 +36,12 @@ public class ViewConnection extends JFrame{
         this.setLocationRelativeTo(null) ;
 
         // Creating panel to organize components
-        JPanel panel = new JPanel() ;
+        this.panel = new JPanel() ;
         this.add(panel) ;
 
         // Add components
         // Label to indicate action to perform
-        JLabel label = new JLabel("Please enter your nickname") ;
+        this.label = new JLabel("Please enter your nickname") ;
         panel.add(label) ;
         // Add text field
         panel.add(this.getUsername()) ;
@@ -49,7 +53,7 @@ public class ViewConnection extends JFrame{
 
     }
 
-    public static void main(String[] args) {
+    /*public static void main(String[] args) {
         // Schedule a job for the event-dispatching thread:
         // creating and showing this application's GUI.
         javax.swing.SwingUtilities.invokeLater(new Runnable() {
@@ -58,7 +62,7 @@ public class ViewConnection extends JFrame{
                 createAndShowGUI();
             }
         });
-    }
+    }*/
 
     public JTextField getUsername() {
         return this.username ;
@@ -81,7 +85,7 @@ public class ViewConnection extends JFrame{
      * this method should be invoked from the
      * event-dispatching thread.
      */
-    private static void createAndShowGUI() {
+    //private static void createAndShowGUI() {
         // Create and set up the window.
         // JFrame frameConnection = new JFrame(connectionWindowTitle) ;
         // frameConnection.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE) ;
@@ -127,10 +131,15 @@ public class ViewConnection extends JFrame{
         // Make window visible
         // frameConnection.setVisible(true) ;
 
-    }
+    //}
 
     public void refreshWindow() {
-
+        this.username.setText("") ; // vide le texte
+        this.username.setEnabled(true) ; // réactive la saisie
+        this.logInButton.setEnabled(true) ; // réactive le bouton
+        this.label.setText("Nickname unavailable, please enter new nickname") ;
+        this.revalidate() ;
+        this.repaint() ;
     }
 
 }

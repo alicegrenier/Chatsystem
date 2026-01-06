@@ -25,6 +25,7 @@ public class ControllerView implements ActionListener{
             BroadcastWorker worker = new BroadcastWorker(nickname) ;
             worker.execute() ;
             this.toDo = worker.toDo ;
+
         }
 
     }
