@@ -23,6 +23,7 @@ public class UDPClient {
         DatagramPacket packet = new DatagramPacket(buff, buff.length, address, port);
         socket.send(packet);
         socket.close();
+        System.out.println("[UDP-Client] message was sent");
     }
 
     public static void sendLocalHost(String message, int port) throws IOException {
@@ -106,9 +107,10 @@ public class UDPClient {
             for (InetAddress address : broadcastAddresses) {
                 sendBroadcast(message, address, port);
             }
+            System.out.println("[UDP-Client] message was broadcast");
 
         } catch (Exception e) {
-            System.out.println("[CLIENT] Exception raised in function broadcastAll" + e.getMessage()) ;
+            System.out.println("[UDP-Client] Exception raised in function broadcastAll" + e.getMessage()) ;
         }
     }
 
