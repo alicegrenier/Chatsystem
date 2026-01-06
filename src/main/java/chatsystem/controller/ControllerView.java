@@ -18,13 +18,19 @@ public class ControllerView implements ActionListener{
 
     @Override
     public void actionPerformed(ActionEvent e) {
+        System.out.println("[CONTROLLER VIEW] entering actionPerformed");
         String actionCommand = e.getActionCommand() ;
 
         if("LOG_IN".equals(actionCommand)){
+            System.out.println("[CONTROLLER VIEW] log in button pressed");
             String nickname = viewConnection.getUsernameEntered() ;
+            System.out.println("[CONTROLLER VIEW] nickname entered : " + nickname);
             BroadcastWorker worker = new BroadcastWorker(nickname) ;
+            System.out.println("[CONTROLLER VIEW] broadcast worker launched");
             worker.execute() ;
+            System.out.println("[CONTROLLER VIEW] broadcast worker execution");
             this.toDo = worker.toDo ;
+            System.out.println("[CONTROLLER VIEW] worker toDo = " + this.toDo);
 
         }
 

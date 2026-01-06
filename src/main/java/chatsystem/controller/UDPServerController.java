@@ -6,6 +6,7 @@ import chatsystem.network.UDPMessage;
 public class UDPServerController {
 
     public static void handleContactDiscoveryMessage(UDPMessage message, ContactList contactList) {
+        System.out.println("[UDP SERVER COTROLLER] handling contact discovery message");
         switch (message.getMessageType()) {
             // 0 -> default code
             // 1 -> quit Chatsystem
@@ -13,34 +14,19 @@ public class UDPServerController {
             // 3 -> nickname
             case 1: // quit Chatsystem -> update contact list by removing contact
                 contactList.removeContact(message.getContact()) ;
+                System.out.println("[UDP SERVER COTROLLER] removing contact from contact list");
             case 2: // change nickname -> update contact list by changing nickname
                 contactList.changeNickname(message.getContent(), message.getSenderAddress());
+                System.out.println("[UDP SERVER COTROLLER] changing nickname in contact list");
             case 3: // nickname -> add to contact list
                 try {
                     contactList.addContact(message.getContact());
+                    System.out.println("[UDP SERVER COTROLLER] adding contact to contact list");
                 } catch (Exception e) {
                     System.out.println(e.getMessage()) ;
                 }
 
         }
-
-        /*if (message.getMessageType()) {
-            //throw new ClosingChatSystem() ;
-        } else {
-            System.out.println("[CHATSYSTEM] " + message.content);
-        }*/
-
-        /*ContactList contacts = ContactList.getInstance();
-        Contact newContact = new Contact(message.content, message.senderAddress) ;
-        try {
-            contacts.addContact(newContact);
-        } catch (NicknameAlreadyExists e) {
-            System.out.println("[CHATSYSTEM] " + e);
-        } catch (IPAddressAlreadyAssigned e) {
-            System.out.println("[CHATSYSTEM] " + e);
-            System.out.println("Changing nickname to " + newContact.getNickname());
-            contacts.changeNickname(message.content, message.senderAddress);
-        }*/
     }
 
 public void handleContactConnectionMessage(UDPMessage message) {

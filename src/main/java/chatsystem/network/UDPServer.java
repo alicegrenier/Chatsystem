@@ -45,6 +45,7 @@ public class UDPServer extends Thread {
         try {
             InetAddress bindInterface = findInterface() ;
             socket = new DatagramSocket(port, bindInterface);
+            System.out.println("[UDP-Server] server intialized");
         } catch (UnknownHostException e) {
             System.out.println("[UDP-Server] Could not find any interface");
         }
@@ -73,7 +74,7 @@ public class UDPServer extends Thread {
 
                 // Wait until a packet is received (blocking call)
                 socket.receive(packet);
-
+                System.out.println("[UDP-Server] receiving packet");
                 // Convert the raw bytes into a readable string
                 String content = new String(packet.getData(), 0, packet.getLength());
 
@@ -84,13 +85,15 @@ public class UDPServer extends Thread {
 
                 // Create a UDPMessage object from the packet received
                 UDPMessage receivedMessage = new UDPMessage(content, senderAddress.toString()) ;
+                System.out.println("[UDP-Server] creating UDP message");
                 // Analyze message content
                 receivedMessage.analyzeMessageContent();
-
+                System.out.println("[UDP-Server] message content was analyzed");
                 //Handle the received packet from the observers
                 synchronized (this.observers) {
                     for (Observer obs : this.observers){
                         obs.handleUDPMessage(receivedMessage);
+                        System.out.println("[UDP-Server] received packet handled by observer");
                     }
                 }
 
@@ -101,7 +104,7 @@ public class UDPServer extends Thread {
 
         // When the loop ends, close the UDP socket
         socket.close();
-        System.out.println("[SERVER] socket closed in server");
+        System.out.println("[UDP-Server] socket closed in server");
 
     }
 

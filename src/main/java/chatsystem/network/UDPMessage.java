@@ -41,10 +41,13 @@ public class UDPMessage {
     public void analyzeMessageContent() {
         if  (this.content.equals("Q") | this.content.equals("q")) {
             this.messageType = 1 ;
+            System.out.println("[UDP-Message] message is quitting type (1)");
         } else if (this.content.equals("c") | this.content.equals("C")) {
             this.messageType = 2 ;
+            System.out.println("[UDP-Message] message is nickname changing type (2)");
         } else {
             this.messageType = 3 ;
+            System.out.println("[UDP-Message] message is nickname type (3)");
         }
     }
 
