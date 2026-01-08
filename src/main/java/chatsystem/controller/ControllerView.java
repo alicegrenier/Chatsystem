@@ -29,8 +29,6 @@ public class ControllerView implements ActionListener{
             System.out.println("[CONTROLLER VIEW] broadcast worker launched");
             worker.execute() ;
             System.out.println("[CONTROLLER VIEW] broadcast worker execution");
-            this.toDo = worker.toDo ;
-            System.out.println("[CONTROLLER VIEW] worker toDo = " + this.toDo);
 
         }
 
