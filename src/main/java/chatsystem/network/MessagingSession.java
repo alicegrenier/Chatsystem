@@ -7,23 +7,24 @@ import java.io.InputStreamReader ;
 
 public class MessagingSession extends Thread{
 
-    Socket socket ;
-    MessageListener listener ;
-    PrintWriter out ;
-    boolean isRunning = true ;
+    private Socket socket ;
+    private MessageListener listener ;
+    private PrintWriter out ;
+    private BufferedReader in;
+    private volatile boolean isRunning = true ;
 
     //Constructor taking an already connected MessagingSession
-    public MessagingSession(Socket socket, MessageListener listener) {
+    public MessagingSession(Socket socket, MessageListener listener) throws IOException {
         this.socket = socket ;
         this.listener = listener ;
+        //On initialise les flux ici
+        this.out = new PrintWriter(socket.getOutputStream(), true);
+        this.in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
     }
 
     @Override
     public void run() {
         try {
-            out =  new PrintWriter(socket.getOutputStream(), true);
-            BufferedReader in = new BufferedReader((new InputStreamReader(socket.getInputStream()))) ;
-
             String message ;
 
             while(isRunning && (message = in.readLine()) != null) {
@@ -33,7 +34,9 @@ public class MessagingSession extends Thread{
             }
 
         } catch (IOException e) {
-            System.out.println("Erreur dans la session : " + e.getMessage());
+            if(isRunning) {
+                System.out.println("Erreur de lecture session : " + e.getMessage());
+            }
         } finally {
             closeSession() ;
         }
@@ -41,9 +44,7 @@ public class MessagingSession extends Thread{
     }
 
     public void sendMessage(String message) {
-        if (out  != null) {
-            out.println(message);
-        }
+            out.println(message) ;
     }
 
     public void closeSession() {
@@ -52,6 +53,8 @@ public class MessagingSession extends Thread{
             if (socket != null && !socket.isClosed()) {
                 socket.close();
             }
+            if(out != null) out.close();
+            if(in != null) in.close();
             if (listener != null) {
                 listener.onConnectionClosed();
             }
