@@ -22,6 +22,10 @@ public class MessagingSession extends Thread{
         this.in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
     }
 
+    public void setListener(MessageListener listener) {
+        this.listener = listener;
+    }
+
     @Override
     public void run() {
         try {

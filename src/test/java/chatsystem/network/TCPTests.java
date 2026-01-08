@@ -1,48 +1,132 @@
 package chatsystem.network;
+
+import org.junit.After ;
+import org.junit.Before ;
 import org.junit.Test ;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+
 import static org.junit.Assert.*;
-import java.io.IOException ;
 
 public class TCPTests {
 
-    public final int TCP_PORT = 7483 ;
+    public static final int TCP_PORT = 7483 ;
+    private TCPServer server;
+    private ArrayList<MessagingSession> clientSessions = new ArrayList<>();
 
+    private String lastReceivedMessage = "" ;
+    private List<String> receivedMessagesList = Collections.synchronizedList(new ArrayList<>());
+
+
+    @Before
+    public void setUp() {
+        lastReceivedMessage = "";
+        receivedMessagesList.clear();
+        TCPServer.openedSessions.clear() ;
+        clientSessions.clear();
+    }
+
+    @After
+    public void tearDown() throws IOException{
+        for (MessagingSession session : clientSessions){
+            session.closeSession();
+        }
+        if (server != null) {
+            server.stopServer() ;
+        }
+    }
+
+
+
+
+
+    //Test 1 : Un client crée une session et envoie un message
     @Test
-    public void openSessionTest() throws IOException, InterruptedException {
+    public void openOneSessionTest() throws IOException, InterruptedException {
 
-        final String[] receivedMessage = new String[1] ;
-
-        MessageListener serverListener = new MessageListener() {
+        ServerListener serverListener = new ServerListener() {
             @Override
-            public void onMessageReceived(String message) {
-                receivedMessage[0] = message ;
-                System.out.println("Serveur a reçu : " + message) ;
+            public void onNewConnection(MessagingSession session) {
+                session.setListener(new MessageListener() {
+                    @Override
+                    public void onMessageReceived(String message) {
+                        System.out.println("Session received: " + message);
+                        lastReceivedMessage = message;
+                    }
+
+                    @Override
+                    public void onConnectionClosed() {
+                        System.out.println("Session closed");
+                    }
+                });
+                session.start();
             }
 
+        } ;
+
+
+
+        server = new TCPServer(TCP_PORT, serverListener) ;
+        server.start() ;
+        Thread.sleep(100);
+
+        TCPClient client = new TCPClient() ;
+        MessagingSession clientSession = client.connect("127.0.0.1", TCP_PORT, null) ;
+        clientSessions.add(clientSession) ;
+
+        String testMessage = "Hello!" ;
+        clientSession.sendMessage(testMessage) ;
+        Thread.sleep(1000) ;
+
+        assertEquals(testMessage, lastReceivedMessage) ;
+
+    }
+
+    @Test
+    public void MultipleClientSessionsTest() throws IOException, InterruptedException {
+        int nbClients = 3 ;
+
+        ServerListener serverListener = new ServerListener() {
             @Override
-            public void onConnectionClosed() {
-                System.out.println("Connexion fermée côté serveur");
+            public void onNewConnection(MessagingSession session) {
+               session.setListener(new MessageListener() {
+                   @Override
+                    public void onMessageReceived(String message) {
+                       receivedMessagesList.add(message);
+                   }
+                   @Override
+                   public void onConnectionClosed() {
+                       System.out.println("Session closed");
+                   }
+               }) ;
+                session.start();
             }
         } ;
 
-        TCPServer server = new TCPServer(TCP_PORT, serverListener) ;
+        server = new TCPServer(TCP_PORT, serverListener) ;
         server.start() ;
+        Thread.sleep(1000) ;
 
-        TCPClient client = new TCPClient() ;
+        for (int i = 0; i < nbClients; i++) {
+            TCPClient client = new TCPClient() ;
+            MessagingSession s = client.connect("127.0.0.1", TCP_PORT, null) ;
+            clientSessions.add(s) ;
+            Thread.sleep(1000) ;
 
-        MessagingSession clientSession = client.connect("127.0.0.1", TCP_PORT, serverListener) ;
+            s.sendMessage("Client-" + i);
+        }
 
-        String testMessage = "Hello Server!" ;
-        clientSession.sendMessage(testMessage) ;
+        Thread.sleep(1000) ;
 
-        Thread.sleep(2000) ;
-
-        assertNotNull("La session client ne devrait pas être nulle", clientSession) ;
-        assertEquals("Le serveur aurait dû recevoir le message envoyé par le client", testMessage, receivedMessage[0]) ;
-
-        clientSession.closeSession();
-        server.stopServer();
-
+        assertEquals("Server should have received 3 distinct messages", 3, receivedMessagesList.size()) ;
+        assertTrue(receivedMessagesList.contains("Client-0"));
+        assertTrue(receivedMessagesList.contains("Client-1"));
+        assertTrue(receivedMessagesList.contains("Client-2"));
     }
 
 }

@@ -8,13 +8,13 @@ public class TCPServer extends Thread {
 
     private ServerSocket serverSocket ;
     int port ;
-    MessageListener listener ;
+    private ServerListener serverListener ;
     boolean isRunning = true ;
     public static ArrayList<MessagingSession> openedSessions = new ArrayList<>() ;
 
-    public TCPServer(int port, MessageListener messageListener) {
+    public TCPServer(int port, ServerListener listener) {
         this.port = port ;
-        this.listener = messageListener ;
+        this.serverListener = listener ;
     }
 
     public static synchronized void addSession(MessagingSession messagingSession) {
@@ -31,9 +31,13 @@ public class TCPServer extends Thread {
                 Socket clientSocket = serverSocket.accept() ;
                 System.out.println("New connexion accepted from " + clientSocket.getInetAddress());
 
-                //New session to handle the chat
-                MessagingSession session = new MessagingSession(clientSocket, listener) ;
-                session.start() ; //Starts the listening thread
+                //New session to handle the chat without a listener for now
+                MessagingSession session = new MessagingSession(clientSocket, null);
+
+                if (serverListener != null) {
+                    serverListener.onNewConnection(session);
+                }
+
                 addSession(session) ;
             }
         } catch (IOException e) {
