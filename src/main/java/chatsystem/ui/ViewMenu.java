@@ -1,7 +1,10 @@
 package chatsystem.ui;
 
+import chatsystem.contacts.Contact;
+
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
 
 public class ViewMenu extends JFrame {
 
@@ -12,6 +15,10 @@ public class ViewMenu extends JFrame {
     private JPanel panelMenu ;
 
     private JLabel welcomeLabel ;
+
+    // Contact list components
+    private JList<Contact> contactListUI ;
+    private DefaultListModel<Contact> listModel ;
 
     public ViewMenu(String nickname) {
         super(menuWindowTitle) ;
@@ -29,9 +36,57 @@ public class ViewMenu extends JFrame {
         // Add welcoming message
         welcomeLabel = new JLabel("Welcome " + nickname + " !", SwingConstants.CENTER) ;
         welcomeLabel.setFont(new Font("Serif", Font.BOLD, 24)) ;
-        panelMenu.add(welcomeLabel, BorderLayout.CENTER) ;
+        welcomeLabel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10)) ;
+        panelMenu.add(welcomeLabel, BorderLayout.EAST) ;
+
+        // Add contact list
+        listModel = new DefaultListModel<>() ;
+        contactListUI = new JList<>(listModel) ;
+
+        // Custom Renderer to display only pseudo
+        contactListUI.setCellRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
+                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                if (value instanceof Contact) {
+                    Contact c = (Contact) value;
+                    setText(c.getNickname()); // Display pseudo only
+                    // Possibility to add profile pic below
+                }
+                return this;
+            }
+        });
+
+        // Add scrollpane in case there are many contacts connected
+        JScrollPane scrollPane = new JScrollPane(contactListUI) ;
+        // Set width to 200px
+        scrollPane.setPreferredSize(new Dimension(200, 0)) ;
+        scrollPane.setBorder(BorderFactory.createTitledBorder("Classmates connected")) ;
+        panelMenu.add(scrollPane, BorderLayout.WEST) ;
 
         // Make window visible
         this.setVisible(true) ;
+    }
+
+    // Methods to manipulate contact list from controller
+
+    public void addContactToList(Contact contact) {
+        if (!listModel.contains(contact)) {
+            listModel.addElement(contact);
+        }
+    }
+
+    public void removeContactFromList(Contact contact) {
+        listModel.removeElement(contact);
+    }
+
+    // Method to empty the list
+    public void clearList() {
+        listModel.clear();
+    }
+
+    // Method to add mouse listener (Controller)
+    public void addContactListListener(MouseAdapter listener) {
+        contactListUI.addMouseListener(listener);
     }
 }
