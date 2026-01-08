@@ -13,24 +13,21 @@ import java.net.InetAddress;
 public class BroadcastWorker extends SwingWorker<ResultValidation, Void> {
 
     private final String nicknameToSend ;
-    //private final String ipAddressToSend ;
-    //private ViewManager viewManager ;
     public UDPClient client ;
     public UDPServer server ;
     public ContactList contactList ;
-    public int toDo ;
+    //public int toDo ;
 
     public BroadcastWorker(String nickname) {
 
         this.nicknameToSend = nickname ;
         this.contactList = ContactList.getInstance() ;
-        this.toDo = 0 ;
-        System.out.println("[BROADCAST WORKER] Components initialized, toDo = " + this.toDo);
+        //this.toDo = 0 ;
 
         try {
             this.server = new UDPServer(1652); //PORT
-            this.client = new UDPClient() ;
-            server.start();
+            //this.client = new UDPClient() ;
+            //server.start();
 
             //Observer on the server
             System.out.println("[BROADCAST WORKER] Adding observer on the server ");
@@ -38,15 +35,25 @@ public class BroadcastWorker extends SwingWorker<ResultValidation, Void> {
                 @Override
                 public void handleUDPMessage(UDPMessage received) {
                     try {
-                        UDPServerController.handleContactDiscoveryMessage(received, contactList);
                         System.out.println("[BROADCAST WORKER] In handleUDPMessage");
+                        // Ignore one's own messages
+                        String myIp = InetAddress.getLocalHost().getHostAddress() ;
+                        if (received.getSenderAddress().contains(myIp)) {
+                            System.out.println("[BROADCAST WORKER] Message from own IP address ignored");
+                            return ;
+                        }
+
+                        UDPServerController.handleContactDiscoveryMessage(received, contactList);
+                        System.out.println("[BROADCAST WORKER] handleContactDiscoveryMessage launched ");
+
                     } catch (Exception e) {
-                        System.out.println("[CONTROLLER] " + e.getMessage());
+                        System.out.println("[BROADCAST WORKER] " + e.getMessage());
                     }
                 }
             }) ;
-
+            this.server.start() ;
             System.out.println("[BROADCAST WORKER] UDP server launched ");
+
         } catch (Exception e) {
             System.out.println("[CONTROLLER] " + e.getMessage()) ;
         }
@@ -55,34 +62,24 @@ public class BroadcastWorker extends SwingWorker<ResultValidation, Void> {
 
     @Override
     protected ResultValidation doInBackground() throws Exception {
+
         System.out.println("[BROADCAST WORKER] Entering doInBackground");
         ResultValidation result = new ResultValidation() ;
-        try{
-            // envoi du broadcast
-            UDPClient.broadcastAll(nicknameToSend,  1652) ;
 
-            /*System.out.println("[BROADCAST WORKER] Entering waiting loop");
-            while() {
-            }
-            System.out.println("[BROADCAST WORKER] waiting loop over");*/
+        // envoi du broadcast
+        UDPClient.broadcastAll(nicknameToSend,  1652) ;
+        Thread.sleep(2000) ;
 
-            // le server doit handle udp message
-
-            // détermination du résultat final
-            if (contactList.hasNickname(nicknameToSend)) {
-                result = new ResultValidation(1);
-                System.out.println("[BROADCAST WORKER] Setting result to 1");
-            } else {
-                result = new ResultValidation(2) ;
-                System.out.println("[BROADCAST WORKER] Setting result to 2");
-            }
-
-            // fermeture du server :
-            server.setRunning(false);
-            System.out.println("[BROADCAST WORKER] shutting down UDP server");
-        } catch (Exception e){
-            System.out.println("[BROADCAST WORKER] " + e.getMessage()) ;
+        // détermination du résultat final
+        if (contactList.hasNickname(nicknameToSend)) {
+            server.setRunning(false) ;
+            result = new ResultValidation(1) ;
+            System.out.println("[BROADCAST WORKER] Setting result to 1, pseudo unavailable, shutting down UDP server") ;
+        } else {
+            result = new ResultValidation(2) ;
+            System.out.println("[BROADCAST WORKER] Setting result to 2, pseudo available");
         }
+
         return result ;
     }
 
@@ -91,15 +88,17 @@ public class BroadcastWorker extends SwingWorker<ResultValidation, Void> {
         try {
             ResultValidation result = get();
             System.out.println("[BROADCAST WORKER] retrieving result");
+
             // changement d'interface graphique en fonction du résultat
             if (result.isTaken()) {
                 // refresh window
-                this.toDo = 1 ;
-                System.out.println("[BROADCAST WORKER] toDo value was affected to 1, and is actually " + toDo);
+                System.out.println("[BROADCAST WORKER] pseudo already taken, refreshing window ");
+                ViewManager.refreshViewConnection() ;
             } else {
                 // access main window
-                this.toDo = 2 ;
-                System.out.println("[BROADCAST WORKER] toDo value was affected to 2, and is actually " + toDo);
+                System.out.println("[BROADCAST WORKER] pseudo available, accessing main window and closing connection window");
+                ViewManager.closeViewConnection() ;
+                ViewManager.launchMainWindow(nicknameToSend) ;
             }
         } catch (Exception e) {
             System.out.println("[CONTROLLER] " + e.getMessage()) ;
