@@ -6,6 +6,7 @@ import java.util.ArrayList ;
 
 public class TCPServer extends Thread {
 
+    private ServerSocket serverSocket ;
     int port ;
     MessageListener listener ;
     boolean isRunning = true ;
@@ -22,7 +23,8 @@ public class TCPServer extends Thread {
 
     @Override
     public void run() {
-        try (ServerSocket serverSocket = new ServerSocket(port)) {
+        try {
+            serverSocket = new ServerSocket(port) ;
             System.out.println("Server listening on port " + port);
             while(isRunning) {
                 //Blocking call until a new connexion is received
@@ -35,12 +37,22 @@ public class TCPServer extends Thread {
                 addSession(session) ;
             }
         } catch (IOException e) {
-            System.out.println("TCPServer Error: " + e.getMessage());
+            if (isRunning) {
+                System.out.println("TCPServer Error: " + e.getMessage());
+            }
         }
     }
 
     public void stopServer() {
-        isRunning = false ;
+        isRunning = false;
+        try {
+            // CORRECTION : Fermer le socket force le .accept() à lancer une exception et sortir de la boucle
+            if (serverSocket != null && !serverSocket.isClosed()) {
+                serverSocket.close();
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
     
 }
