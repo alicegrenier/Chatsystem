@@ -27,12 +27,6 @@ public class ViewManager {
     }
 
     public static void launchMainWindow(String nickname) {
-        viewMenu = new ViewMenu() ;
-        viewMenu.openMainWindow(nickname) ;
+        viewMenu = new ViewMenu(nickname) ;
     }
-
-    /*public static void main(String[] args) {
-        launchViewConnection() ;
-        // launchMainWindow("alice");
-    }*/
 }
