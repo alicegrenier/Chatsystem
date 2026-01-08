@@ -1,4 +1,6 @@
 package chatsystem.ui;
+import chatsystem.contacts.ContactList;
+import chatsystem.controller.ControllerMenu;
 import chatsystem.controller.ControllerView;
 
 import java.awt.event.ActionEvent;
@@ -27,6 +29,13 @@ public class ViewManager {
     }
 
     public static void launchMainWindow(String nickname) {
+        // Create view
         viewMenu = new ViewMenu(nickname) ;
+
+        // Retrieve model (singleton)
+        ContactList contactList = ContactList.getInstance() ;
+
+        // Create controller to link both
+        new ControllerMenu(viewMenu, contactList, nickname);
     }
 }

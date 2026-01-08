@@ -1,8 +1,97 @@
 package chatsystem.controller;
 
+import chatsystem.contacts.Contact;
 import chatsystem.contacts.ContactList;
+import chatsystem.ui.ViewChat;
+import chatsystem.ui.ViewMenu;
+
+import javax.swing.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.net.InetAddress;
 
 public class ControllerMenu implements ContactList.Observer {
 
+    private ViewMenu viewMenu;
+    private ContactList model;
+    private String nickname ;
+
+    public ControllerMenu(ViewMenu view, ContactList model, String nickname) {
+        this.viewMenu = view;
+        this.model = model;
+        this.nickname = nickname ;
+
+        // Subscribe to model changes (ContactList)
+        this.model.addObserver(this);
+
+        // Initialize view with already existing contacts
+        for (Contact contact : model.getContactList()) {
+            view.addContactToList(contact);
+        }
+
+        // Add mouse listener to observer list
+        this.viewMenu.addContactListListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent event) {
+                JList list = (JList) event.getSource();
+                // Double-click necessary to open chat session
+                if (event.getClickCount() == 2) {
+                    int index = list.locationToIndex(event.getPoint());
+                    if (index >= 0) {
+                        Contact selectedContact = (Contact) list.getModel().getElementAt(index);
+                        openChatSession(selectedContact);
+                    }
+                }
+            }
+        });
+    }
+
+    // Method called when user double-clicks on contact
+    private void openChatSession(Contact contact) {
+        try {
+            System.out.println("[CONTROLLER MENU] Opening chat with " + contact.getNickname()) ;
+
+            // TODO: Implémenter la création de la fenêtre de chat ici
+            // Exemple :
+            // Build sender contact
+            String senderIp = InetAddress.getLocalHost().getHostAddress() ;
+            Contact senderInfo = new Contact(nickname, senderIp) ;
+            ViewChat chatWindow = new ViewChat(contact, senderInfo) ;
+
+            JOptionPane.showMessageDialog(viewMenu, "Opening chat with " + contact.getNickname()) ;
+
+        } catch (Exception e) {
+            System.out.println("[CONTROLLER MENU] " + e.getMessage()) ;
+        }
+    }
+
+    /* --- Implement ContactList.Observer --- */
+
+    // à compléter
+    @Override
+    public void handleNewContact(Contact contact) {
+        // Use invokelater for thread safety, as Swing is not thread safe and handleNewContact comes from thread UDP
+        SwingUtilities.invokeLater(() -> {
+            viewMenu.addContactToList(contact);
+        });
+    }
+
+    // à compléter
+    @Override
+    public void handleNicknameChanged(Contact contact, String previousNickname) {
+        SwingUtilities.invokeLater(() -> {
+            // Repaint list to update name
+            viewMenu.repaint();
+        });
+    }
+
+    /*
+    @Override
+    public void handleContactRemoved(Contact contact) {
+        SwingUtilities.invokeLater(() -> {
+            view.removeContactFromList(contact);
+        });
+    }
+    */
 
 }

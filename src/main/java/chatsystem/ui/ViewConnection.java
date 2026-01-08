@@ -53,17 +53,6 @@ public class ViewConnection extends JFrame{
 
     }
 
-    /*public static void main(String[] args) {
-        // Schedule a job for the event-dispatching thread:
-        // creating and showing this application's GUI.
-        javax.swing.SwingUtilities.invokeLater(new Runnable() {
-            @Override
-            public void run() {
-                createAndShowGUI();
-            }
-        });
-    }*/
-
     public JTextField getUsername() {
         return this.username ;
     }
@@ -79,59 +68,6 @@ public class ViewConnection extends JFrame{
     public void addConnectionListener(ActionListener listener) {
         logInButton.addActionListener(listener) ;
     }
-
-    /**
-     * Create the GUI and show it.  For thread safety,
-     * this method should be invoked from the
-     * event-dispatching thread.
-     */
-    //private static void createAndShowGUI() {
-        // Create and set up the window.
-        // JFrame frameConnection = new JFrame(connectionWindowTitle) ;
-        // frameConnection.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE) ;
-        // Define initial window size
-        //frameConnection.setSize(300, 300) ;
-        // Center window on screen
-        // frameConnection.setLocationRelativeTo(null) ;
-
-        // Creating panel to organize components
-        // JPanel panel = new JPanel() ;
-        // frameConnection.add(panel) ;
-
-        // Add components
-        // Label to indicate action to perform
-        // JLabel label = new JLabel("Please enter your nickname") ;
-        // panel.add(label) ;
-        // Text field
-        //this.getUsername() = new JTextField(15) ;
-        //panel.add(this.getUsername()) ;
-        // Validation button
-        //JButton logInButton = new JButton("Log In") ;
-        // logInButton.setActionCommand("LOG_IN") ;
-        // panel.add(logInButton) ;
-
-        // Add button action
-        /*logInButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                // Retrieve text
-                String nickname = textField.getText() ;
-
-                // Display given nickname
-                if(nickname.trim().isEmpty()) {
-                    JOptionPane.showMessageDialog(frameConnection, "Please enter your nickname", "Warning", JOptionPane.WARNING_MESSAGE) ;
-                } else {
-                    // JOptionPane.showMessageDialog(frame, "Hello, " + nickname + " !", "Welcome", JOptionPane.INFORMATION_MESSAGE) ;
-                    frameConnection.dispose() ;
-                    openMainWindow(nickname) ;
-                }
-            }
-                                 });*/
-
-        // Make window visible
-        // frameConnection.setVisible(true) ;
-
-    //}
 
     public void refreshWindow() {
         this.username.setText("") ; // vide le texte
