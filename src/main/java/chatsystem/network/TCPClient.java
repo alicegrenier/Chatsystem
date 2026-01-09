@@ -4,8 +4,8 @@ import java.io.IOException ;
 import java.net.Socket;
 
 /**
- * TCPClient class is responsible for initiating out connexions with other users.
- * It creates a session if the connexion has succeded and gives the lead to the session.
+ * TCPClient class is responsible for initiating connexions with other users.
+ * It creates a session if the connexion succeded and gives the lead to the session.
  */
 
 public class TCPClient {
@@ -21,7 +21,8 @@ public class TCPClient {
      * @throws IOException If connexion fails (unfound host, connexion refused...)
      */
     public MessagingSession connect(String ipAddress, int port, MessageListener listener) throws IOException {
-        System.out.println("Trying to connect to " + ipAddress + ":" + port + "...");
+
+        //System.out.println("Trying to connect to " + ipAddress + ":" + port + "...");
 
         // Socket creation, provokes a 3-way TCP handshake
         Socket socket = new Socket(ipAddress, port);
