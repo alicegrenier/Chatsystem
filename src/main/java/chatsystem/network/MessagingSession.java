@@ -5,6 +5,11 @@ import java.net.Socket ;
 import java.io.PrintWriter ;
 import java.io.InputStreamReader ;
 
+/**
+ * MessagingSession class is responsible handling a messaging session between two users in a separate thread.
+ * It is created either by TCPClient or TCPServer when new connections are initialized.
+ * MessagingSession handles messages received and sent by users during a messaging session.
+ */
 public class MessagingSession extends Thread{
 
     private Socket socket ;
@@ -17,11 +22,12 @@ public class MessagingSession extends Thread{
     public MessagingSession(Socket socket, MessageListener listener) throws IOException {
         this.socket = socket ;
         this.listener = listener ;
-        //On initialise les flux ici
+        //Initializing messages flows here
         this.out = new PrintWriter(socket.getOutputStream(), true);
         this.in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
     }
 
+    //Setting a correct listener for the session (What to do when receiving a message, when the session is closed)
     public void setListener(MessageListener listener) {
         this.listener = listener;
     }
@@ -39,7 +45,7 @@ public class MessagingSession extends Thread{
 
         } catch (IOException e) {
             if(isRunning) {
-                System.out.println("Erreur de lecture session : " + e.getMessage());
+                System.out.println("Error during session : " + e.getMessage());
             }
         } finally {
             closeSession() ;
@@ -57,6 +63,7 @@ public class MessagingSession extends Thread{
             if (socket != null && !socket.isClosed()) {
                 socket.close();
             }
+            //Properly closing messages flows
             if(out != null) out.close();
             if(in != null) in.close();
             if (listener != null) {

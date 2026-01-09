@@ -7,5 +7,6 @@ public interface MessageListener {
     //Called when a message is received from peer
     void onMessageReceived(String message);
 
+    //Called when session is closed
     void onConnectionClosed() ;
 }

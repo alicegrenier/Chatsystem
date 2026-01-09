@@ -43,7 +43,7 @@ public class BroadcastWorker extends SwingWorker<ResultValidation, Void> {
                             return ;
                         }
 
-                        UDPServerController.handleContactDiscoveryMessage(received, contactList);
+                        UDPServerController.handleContactDiscoveryMessage(received, contactList, nicknameToSend);
                         System.out.println("[BROADCAST WORKER] handleContactDiscoveryMessage launched ");
 
                     } catch (Exception e) {

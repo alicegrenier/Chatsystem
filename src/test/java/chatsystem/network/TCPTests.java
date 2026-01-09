@@ -8,32 +8,30 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
 
 import static org.junit.Assert.*;
 
 public class TCPTests {
 
+    //Port on which the server is listening for incoming connexions
     public static final int TCP_PORT = 7483 ;
     private TCPServer server;
-    private ArrayList<MessagingSession> clientSessions = new ArrayList<>();
+    private ArrayList<MessagingSession> messagingSessions = new ArrayList<>();
 
     private String lastReceivedMessage = "" ;
-    private List<String> receivedMessagesList = Collections.synchronizedList(new ArrayList<>());
-
+    private List<String> receivedMessages = Collections.synchronizedList(new ArrayList<>());
 
     @Before
     public void setUp() {
         lastReceivedMessage = "";
-        receivedMessagesList.clear();
+        receivedMessages.clear();
         TCPServer.openedSessions.clear() ;
-        clientSessions.clear();
+        messagingSessions.clear();
     }
 
     @After
     public void tearDown() throws IOException{
-        for (MessagingSession session : clientSessions){
+        for (MessagingSession session : messagingSessions){
             session.closeSession();
         }
         if (server != null) {
@@ -77,7 +75,7 @@ public class TCPTests {
 
         TCPClient client = new TCPClient() ;
         MessagingSession clientSession = client.connect("127.0.0.1", TCP_PORT, null) ;
-        clientSessions.add(clientSession) ;
+        messagingSessions.add(clientSession) ;
 
         String testMessage = "Hello!" ;
         clientSession.sendMessage(testMessage) ;
@@ -97,7 +95,7 @@ public class TCPTests {
                session.setListener(new MessageListener() {
                    @Override
                     public void onMessageReceived(String message) {
-                       receivedMessagesList.add(message);
+                       receivedMessages.add(message);
                    }
                    @Override
                    public void onConnectionClosed() {
@@ -115,7 +113,7 @@ public class TCPTests {
         for (int i = 0; i < nbClients; i++) {
             TCPClient client = new TCPClient() ;
             MessagingSession s = client.connect("127.0.0.1", TCP_PORT, null) ;
-            clientSessions.add(s) ;
+            messagingSessions.add(s) ;
             Thread.sleep(1000) ;
 
             s.sendMessage("Client-" + i);
@@ -123,10 +121,10 @@ public class TCPTests {
 
         Thread.sleep(1000) ;
 
-        assertEquals("Server should have received 3 distinct messages", 3, receivedMessagesList.size()) ;
-        assertTrue(receivedMessagesList.contains("Client-0"));
-        assertTrue(receivedMessagesList.contains("Client-1"));
-        assertTrue(receivedMessagesList.contains("Client-2"));
+        assertEquals("Server should have received 3 distinct messages", 3, receivedMessages.size()) ;
+        assertTrue(receivedMessages.contains("Client-0"));
+        assertTrue(receivedMessages.contains("Client-1"));
+        assertTrue(receivedMessages.contains("Client-2"));
     }
 
 }

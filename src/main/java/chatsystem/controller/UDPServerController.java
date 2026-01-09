@@ -1,19 +1,73 @@
 package chatsystem.controller;
 
 import chatsystem.contacts.ContactList;
+import chatsystem.contacts.NicknameAlreadyExists;
+import chatsystem.network.UDPClient;
 import chatsystem.network.UDPMessage;
 import chatsystem.network.UDPServer;
 
-public class UDPServerController {
+import java.net.InetAddress;
 
-    /*private ContactList contactList ;
+public class UDPServerController implements UDPServer.Observer {
 
-    public UDPServerController(ContactList contactList) {
+    private final String myNickname ;
+    private ContactList contactList ;
+
+    public UDPServerController(String myNickname, ContactList contactList) {
+        this.myNickname = myNickname ;
         this.contactList = contactList ;
-    }*/
+    }
 
-    public static void handleContactDiscoveryMessage(UDPMessage message, ContactList contactList) {
-        System.out.println("[UDP SERVER CONTROLLER] handling contact discovery message");
+    public void handleUDPMessage(UDPMessage message) {
+        try {
+            String myIp = InetAddress.getLocalHost().getHostAddress();
+            if (message.getSenderAddress().contains(myIp)) {
+                return ;
+            }
+
+            System.out.println("[UDP-Server-Controller-Observer] Receievd UDP type " + message.getMessageType() + " from " + message.getSenderAddress());
+
+            switch (message.getMessageType()) {
+                case 1:
+                    contactList.removeContact(message.getContact());
+                    System.out.println("[UDP-Server-Controller-Observer] removing contact from contact list");
+                    break;
+
+                case 2:
+                    contactList.changeNickname(message.getContent(), message.getSenderAddress()) ;
+                    System.out.println("[UDP-Server-Controller-Observer] changing nickname in contact list") ;
+                    break ;
+
+                case 3:
+                    try {
+                        contactList.addContact(message.getContact());
+                        System.out.println("[UDP-Server-Controller-Observer] adding contact to contact list");
+                    } catch (NicknameAlreadyExists e) {
+                        System.out.println("[UDP-Server-Controller-Observer] nickname already in the list : " + e.getMessage());
+                    } catch (Exception e) {
+                        System.out.println(e.getMessage());
+                        // Answer to sender
+                    } try {
+                    InetAddress senderAddress = InetAddress.getByName(message.getSenderAddress()) ;
+                    UDPClient.send(senderAddress, myNickname, 1652);
+                    System.out.println("[UDP-Server-Controller-Observer] sent existence reply to " + senderAddress) ;
+                    } catch (Exception e) {
+                        System.out.println(e.getMessage());
+                    }
+
+
+                    break;
+
+                default:
+                    System.out.println("[UDP-Server-Controller-Observer] unknown message type ignored");
+            }
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    public static void handleContactDiscoveryMessage(UDPMessage message, ContactList contactList, String myNickname) {
+        System.out.println("[UDP SERVER CONTROLLER] handling contact discovery message type " + message.getMessageType());
         switch (message.getMessageType()) {
             // 0 -> default code
             // 1 -> quit Chatsystem
@@ -31,8 +85,16 @@ public class UDPServerController {
                 try {
                     contactList.addContact(message.getContact());
                     System.out.println("[UDP SERVER CONTROLLER] adding contact to contact list");
+                } catch (NicknameAlreadyExists e) {
+                    System.out.println("[UDP SERVER CONTROLLER] nickname already in the list : " + e.getMessage());
                 } catch (Exception e) {
                     System.out.println(e.getMessage()) ;
+                    // Answer to sender
+                } try {
+                    InetAddress senderAddress = InetAddress.getByName(message.getSenderAddress()) ;
+                UDPClient.send(senderAddress, myNickname, 1652);
+                } catch (Exception e) {
+                    System.out.println("[UDP SERVER CONTROLLER] error while answering to sender " + e.getMessage());
                 }
                 break ;
             default:

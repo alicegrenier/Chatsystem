@@ -22,7 +22,7 @@ public class TCPClient {
      */
     public MessagingSession connect(String ipAddress, int port, MessageListener listener) throws IOException {
 
-        //System.out.println("Trying to connect to " + ipAddress + ":" + port + "...");
+        System.out.println("Trying to connect to " + ipAddress + ":" + port + "...");
 
         // Socket creation, provokes a 3-way TCP handshake
         Socket socket = new Socket(ipAddress, port);

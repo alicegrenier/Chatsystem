@@ -11,7 +11,6 @@ import java.util.* ;
  */
 public class UDPServer extends Thread {
 
-
     /** UDP socket used for receiving UDP packets*/
     private DatagramSocket socket;
 
@@ -43,10 +42,11 @@ public class UDPServer extends Thread {
      */
     public UDPServer(int port) throws SocketException {
         try {
-            InetAddress bindInterface = findInterface() ;
-            socket = new DatagramSocket(port, bindInterface);
-            System.out.println("[UDP-Server] server intialized");
-        } catch (UnknownHostException e) {
+            // InetAddress bindInterface = findInterface() ;
+            // socket = new DatagramSocket(port, bindInterface);
+            socket = new DatagramSocket(port);
+            System.out.println("[UDP-Server] server intialized on port " + port);
+        } catch (Exception e) {
             System.out.println("[UDP-Server] Could not find any interface");
         }
     }
