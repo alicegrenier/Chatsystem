@@ -16,13 +16,12 @@ public class BroadcastWorker extends SwingWorker<ResultValidation, Void> {
     public UDPClient client ;
     public UDPServer server ;
     public ContactList contactList ;
-    //public int toDo ;
 
     public BroadcastWorker(String nickname) {
 
         this.nicknameToSend = nickname ;
         this.contactList = ContactList.getInstance() ;
-        //this.toDo = 0 ;
+        this.contactList.clear() ;
 
         try {
             this.server = new UDPServer(1652); //PORT
@@ -37,8 +36,7 @@ public class BroadcastWorker extends SwingWorker<ResultValidation, Void> {
                     try {
                         System.out.println("[BROADCAST WORKER] In handleUDPMessage");
                         // Ignore one's own messages
-                        String myIp = InetAddress.getLocalHost().getHostAddress() ;
-                        if (received.getSenderAddress().contains(myIp)) {
+                        if (isOwnIp(received.getSenderAddress())) {
                             System.out.println("[BROADCAST WORKER] Message from own IP address ignored");
                             return ;
                         }
@@ -101,7 +99,23 @@ public class BroadcastWorker extends SwingWorker<ResultValidation, Void> {
                 ViewManager.launchMainWindow(nicknameToSend) ;
             }
         } catch (Exception e) {
-            System.out.println("[CONTROLLER] " + e.getMessage()) ;
+            System.out.println("[BROADCAST WORKER] " + e.getMessage()) ;
+        }
+    }
+
+    private boolean isOwnIp (String senderAddress) {
+        try {
+            String cleanIp = senderAddress.startsWith("/") ? senderAddress.substring(1) : senderAddress ;
+            InetAddress addr = InetAddress.getByName(cleanIp) ;
+
+            if (addr.isLoopbackAddress()) {
+                return true ;
+            }
+
+            return java.net.NetworkInterface.getByInetAddress(addr) != null ;
+        } catch (Exception e) {
+            System.out.println("[BROADCAST WORKER] " + e.getMessage());
+            return false ;
         }
     }
 }

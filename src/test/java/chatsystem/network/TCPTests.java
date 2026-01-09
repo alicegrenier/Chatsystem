@@ -31,19 +31,17 @@ public class TCPTests {
 
     @After
     public void tearDown() throws IOException{
+        //Closing all opened sessions
         for (MessagingSession session : messagingSessions){
             session.closeSession();
         }
+        //Closing TCP server
         if (server != null) {
             server.stopServer() ;
         }
     }
 
-
-
-
-
-    //Test 1 : Un client crée une session et envoie un message
+    //First test : One client opens a session and sends a message
     @Test
     public void openOneSessionTest() throws IOException, InterruptedException {
 
