@@ -51,14 +51,17 @@ public class ControllerMenu implements ContactList.Observer {
         try {
             System.out.println("[CONTROLLER MENU] Opening chat with " + contact.getNickname()) ;
 
-            // TODO: Implémenter la création de la fenêtre de chat ici
-            // Exemple :
-            // Build sender contact
-            String senderIp = InetAddress.getLocalHost().getHostAddress() ;
-            Contact senderInfo = new Contact(nickname, senderIp) ;
-            ViewChat chatWindow = new ViewChat(contact, senderInfo) ;
+            // Create contact "me"
+            String myIp = InetAddress.getLocalHost().getHostAddress() ;
+            Contact me = new Contact(this.nickname, myIp) ;
 
-            JOptionPane.showMessageDialog(viewMenu, "Opening chat with " + contact.getNickname()) ;
+            // Create window
+            ViewChat chatWindow = new ViewChat(contact, me) ;
+
+            // Create controller (launch TCP session with TCP client)
+            new ControllerChat(contact, chatWindow) ;
+
+            //JOptionPane.showMessageDialog(viewMenu, "Opening chat with " + contact.getNickname()) ;
 
         } catch (Exception e) {
             System.out.println("[CONTROLLER MENU] " + e.getMessage()) ;

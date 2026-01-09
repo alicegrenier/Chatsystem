@@ -65,8 +65,6 @@ public class TCPTests {
 
         } ;
 
-
-
         server = new TCPServer(TCP_PORT, serverListener) ;
         server.start() ;
         Thread.sleep(100);
@@ -123,6 +121,45 @@ public class TCPTests {
         assertTrue(receivedMessages.contains("Client-0"));
         assertTrue(receivedMessages.contains("Client-1"));
         assertTrue(receivedMessages.contains("Client-2"));
+    }
+
+    @Test
+    public void testDeconnexionClient_NotifieServeur() throws Exception {
+        // Variable pour traquer si la fermeture est détectée
+        final boolean[] connexionFermeeDetectee = {false};
+
+        ServerListener serverListener = new ServerListener() {
+            @Override
+            public void onNewConnection(MessagingSession session) {
+                session.setListener(new MessageListener() {
+                    @Override
+                    public void onMessageReceived(String message) {}
+
+                    @Override
+                    public void onConnectionClosed() {
+                        connexionFermeeDetectee[0] = true; // Victoire !
+                        System.out.println("Le serveur a détecté le départ du client.");
+                    }
+                });
+                session.start();
+            }
+        };
+
+        server = new TCPServer(TCP_PORT, serverListener);
+        server.start();
+        Thread.sleep(100);
+
+        TCPClient client = new TCPClient();
+        MessagingSession session = client.connect("127.0.0.1", TCP_PORT, null);
+        messagingSessions.add(session);
+
+        // ACTION : Le client décide de partir
+        session.closeSession();
+
+        // On attend un peu que le serveur réalise que le socket est coupé
+        Thread.sleep(500);
+
+        assertTrue("Le serveur aurait dû détecter la fermeture de la connexion", connexionFermeeDetectee[0]);
     }
 
 }

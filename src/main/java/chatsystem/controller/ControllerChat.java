@@ -1,0 +1,104 @@
+package chatsystem.controller;
+
+import chatsystem.contacts.Contact;
+import chatsystem.network.MessageListener;
+import chatsystem.network.MessagingSession;
+import chatsystem.network.TCPClient;
+import chatsystem.ui.ViewChat;
+
+import javax.swing.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.io.IOException;
+
+public class ControllerChat implements MessageListener, ActionListener {
+
+    private ViewChat view;
+    private MessagingSession session;
+    private Contact contact; // L'interlocuteur
+
+    /**
+     * Constructeur CLIENT : On initie la connexion (Clic dans le menu)
+     */
+    public ControllerChat(Contact contact, ViewChat view) {
+        this.contact = contact;
+        this.view = view;
+        this.view.addSendListener(this); // On écoute le bouton envoyer
+
+        try {
+            // On utilise votre TCPClient pour se connecter
+            TCPClient client = new TCPClient();
+            // On se connecte au port 1652 (le même que celui du serveur)
+            this.session = client.connect(contact.getIpAddress(), 1652, this);
+
+            setupWindowClosing();
+
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(view, "Impossible de se connecter à " + contact.getNickname());
+            view.dispose();
+        }
+    }
+
+    /**
+     * Constructeur SERVEUR : On a reçu une connexion (Appel entrant)
+     */
+    public ControllerChat(MessagingSession session, Contact contact, ViewChat view) {
+        this.contact = contact;
+        this.view = view;
+        this.session = session;
+        this.view.addSendListener(this);
+
+        // On s'enregistre comme listener sur la session existante créée par TCPServer
+        this.session.setListener(this);
+
+        // Si le thread de la session n'est pas lancé, on le lance
+        if (!this.session.isAlive()) {
+            this.session.start();
+        }
+
+        setupWindowClosing();
+    }
+
+    // Gérer la fermeture propre de la session quand on ferme la fenêtre
+    private void setupWindowClosing() {
+        this.view.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                if (session != null) session.closeSession();
+            }
+        });
+    }
+
+    // --- Action : L'utilisateur clique sur "Send" ---
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        String content = view.getMessageText();
+        if (!content.trim().isEmpty()) {
+            // 1. Envoyer le message sur le réseau
+            session.sendMessage(content);
+            // 2. L'afficher localement (Moi)
+            view.displayMessage("Me", content);
+            // 3. Vider le champ
+            view.clearMessageField();
+        }
+    }
+
+    // --- Réseau : Un message est reçu (TCP) ---
+    @Override
+    public void onMessageReceived(String message) {
+        // Swing n'est pas thread-safe, il faut utiliser invokeLater pour toucher à l'UI
+        SwingUtilities.invokeLater(() -> {
+            view.displayMessage(contact.getNickname(), message);
+        });
+    }
+
+    @Override
+    public void onConnectionClosed() {
+        SwingUtilities.invokeLater(() -> {
+            JOptionPane.showMessageDialog(view, "La conversation est terminée.");
+            view.dispose();
+        });
+    }
+}

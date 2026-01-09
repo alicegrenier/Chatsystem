@@ -102,6 +102,15 @@ public final class ContactList {
         return false ;
     }
 
+    public synchronized Contact getContactByIp(String ip) {
+        for (Contact contact : this.contactList) {
+            if (contact.getIpAddress().equals(ip)) {
+                return contact;
+            }
+        }
+        return null;
+    }
+
     public synchronized void changeNickname(String newNickname, String ipAddress) {
         for (Contact contact : this.contactList) {
             if (contact.getIpAddress().equals(ipAddress)){

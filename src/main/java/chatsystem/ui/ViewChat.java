@@ -4,13 +4,14 @@ import chatsystem.contacts.Contact;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionListener;
 import java.net.InetAddress;
 
 public class ViewChat extends JFrame {
 
-    private Contact sender ;
+    private Contact contact ;
 
-    private Contact receiver ;
+    private Contact me ;
 
     private JPanel bottomPanel ;
 
@@ -24,8 +25,8 @@ public class ViewChat extends JFrame {
 
     private JScrollPane scrollPane ;
 
-    public ViewChat(Contact sender, Contact receiver) {
-        super("Chat with " + sender.getNickname()) ;
+    public ViewChat(Contact contact, Contact me) {
+        super("Chat with " + contact.getNickname()) ;
 
         // Set up the window
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE) ;
@@ -36,8 +37,8 @@ public class ViewChat extends JFrame {
         // Main layout
         this.setLayout(new BorderLayout()) ;
 
-        this.sender = sender ;
-        this.receiver = receiver;
+        this.contact = contact ;
+        this.me = me;
 
         // Chat history
         historyArea = new JTextArea() ;
@@ -66,6 +67,29 @@ public class ViewChat extends JFrame {
 
         this.setVisible(true) ;
         messageField.requestFocusInWindow() ;
+    }
+
+    // Retrieve text written by user
+    public String getMessageText() {
+        return messageField.getText() ;
+    }
+
+    // Empty text field
+    public void clearMessageField() {
+        messageField.setText("");
+    }
+
+    // Display message in history area
+    public void displayMessage(String sender, String message) {
+        historyArea.append("[" + sender + "] " + message + "\n");
+        // Automatic bottom scroll
+        historyArea.setCaretPosition(historyArea.getDocument().getLength());
+    }
+
+    // Link controller to send button and "entry"
+    public void addSendListener(ActionListener listener) {
+        sendButton.addActionListener(listener);
+        messageField.addActionListener(listener);
     }
 
 }

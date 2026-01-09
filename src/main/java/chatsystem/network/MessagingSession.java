@@ -53,6 +53,10 @@ public class MessagingSession extends Thread{
 
     }
 
+    public Socket getSocket() {
+        return this.socket;
+    }
+
     public void sendMessage(String message) {
             out.println(message) ;
     }

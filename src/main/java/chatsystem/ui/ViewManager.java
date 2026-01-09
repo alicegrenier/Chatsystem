@@ -1,10 +1,16 @@
 package chatsystem.ui;
+import chatsystem.contacts.Contact;
 import chatsystem.contacts.ContactList;
+import chatsystem.controller.ControllerChat;
 import chatsystem.controller.ControllerMenu;
 import chatsystem.controller.ControllerView;
 import chatsystem.controller.UDPServerController;
+import chatsystem.network.MessagingSession;
+import chatsystem.network.ServerListener;
+import chatsystem.network.TCPServer;
 import chatsystem.network.UDPServer;
 
+import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
@@ -15,6 +21,8 @@ public class ViewManager {
     public static ViewMenu viewMenu ;
 
     public static UDPServer mainServer ;
+
+    public static TCPServer tcpServer ;
 
     public static void launchViewConnection() {
         viewConnection = new ViewConnection() ;
@@ -37,13 +45,49 @@ public class ViewManager {
             // Retrieve model (singleton)
             ContactList contactList = ContactList.getInstance() ;
 
+            // Start UDP server
             mainServer = new UDPServer(1652) ;
             UDPServerController mainController = new UDPServerController(nickname, contactList) ;
             mainServer.addObserver(mainController);
             mainServer.start() ;
             System.out.println("[VIEW MANAGER] Main UDP Server started");
 
-            // Create view
+            // Start TCP server
+            tcpServer = new TCPServer(1652, new ServerListener() {
+                @Override
+                public void onNewConnection(MessagingSession session) {
+                    try {
+                        // Id caller via IP
+                        String senderIp = session.getSocket().getInetAddress().getHostAddress();
+
+                        // Find associated contact in contact list
+                        Contact sender = contactList.getContactByIp(senderIp) ;
+
+                        // If user unknown, create temporary contact
+                        if (sender == null) {
+                            sender = new Contact("[VIEW MANAGER] Unknown (" + senderIp + ")", senderIp) ;
+                        }
+
+                        // Open chat window on UI thread
+                        Contact finalSender = sender;
+                        SwingUtilities.invokeLater(() -> {
+                            // "Me" for the view
+                            Contact me = new Contact(nickname, "") ;
+                            ViewChat view = new ViewChat(me, finalSender) ;
+
+                            // Link it with controller (server mode)
+                            new ControllerChat(session, finalSender, view) ;
+                        });
+                    } catch (Exception e) {
+                        System.out.println("[VIEW MANAGER] Error on new connection " + e.getMessage());
+                    }
+                }
+            }) ;
+
+            tcpServer.start() ;
+            System.out.println("[VIEW MANAGER] TCP server started on port 1652") ;
+
+            // Launch Menu
             viewMenu = new ViewMenu(nickname) ;
             // Create controller to link both
             new ControllerMenu(viewMenu, contactList, nickname);
