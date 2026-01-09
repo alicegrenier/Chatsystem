@@ -46,6 +46,8 @@ public class UDPClient {
         // Enable broadcast mode on the socket
         socket.setBroadcast(true);
 
+        InetAddress broadcastAddress = InetAddress.getByName("255.255.255.255");
+
         // Convert the message to bytes and wrap it into a UDP datagram
         byte[] buffer = message.getBytes();
         DatagramPacket packet = new DatagramPacket(buffer, buffer.length, address, port);

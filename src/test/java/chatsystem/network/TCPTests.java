@@ -41,9 +41,13 @@ public class TCPTests {
         }
     }
 
-    //First test : One client opens a session and sends a message
+    /**
+     * First test : One client opens a session and sends a message
+     */
     @Test
     public void openOneSessionTest() throws IOException, InterruptedException {
+
+        System.out.println("\n--- Starting openOneSessionTest ---");
 
         ServerListener serverListener = new ServerListener() {
             @Override
@@ -78,11 +82,14 @@ public class TCPTests {
         Thread.sleep(1000) ;
 
         assertEquals(testMessage, lastReceivedMessage) ;
-
     }
 
+    /**
+     * Second test: multiple clients open sessions and send messages
+     */
     @Test
     public void MultipleClientSessionsTest() throws IOException, InterruptedException {
+        System.out.println("\n--- Starting MultipleClientSessionsTest ---");
         int nbClients = 3 ;
 
         ServerListener serverListener = new ServerListener() {
@@ -122,11 +129,14 @@ public class TCPTests {
         assertTrue(receivedMessages.contains("Client-1"));
         assertTrue(receivedMessages.contains("Client-2"));
     }
-
+    /**
+     * Third test: a client exits chatsystem and triggers a notification of the server
+     */
     @Test
-    public void testDeconnexionClient_NotifieServeur() throws Exception {
-        // Variable pour traquer si la fermeture est détectée
-        final boolean[] connexionFermeeDetectee = {false};
+    public void exitTest() throws Exception {
+        System.out.println("\n--- Starting exitTest ---");
+        // Variable to check if exit has been detected
+        final boolean[] connectionClosedDetected = {false};
 
         ServerListener serverListener = new ServerListener() {
             @Override
@@ -137,8 +147,8 @@ public class TCPTests {
 
                     @Override
                     public void onConnectionClosed() {
-                        connexionFermeeDetectee[0] = true; // Victoire !
-                        System.out.println("Le serveur a détecté le départ du client.");
+                        connectionClosedDetected[0] = true;
+                        System.out.println("Server detected the client exiting chatsystem.");
                     }
                 });
                 session.start();
@@ -153,13 +163,79 @@ public class TCPTests {
         MessagingSession session = client.connect("127.0.0.1", TCP_PORT, null);
         messagingSessions.add(session);
 
-        // ACTION : Le client décide de partir
+        // Client closes the session
         session.closeSession();
-
-        // On attend un peu que le serveur réalise que le socket est coupé
         Thread.sleep(500);
 
-        assertTrue("Le serveur aurait dû détecter la fermeture de la connexion", connexionFermeeDetectee[0]);
+        assertTrue("Server should have detected that the connection was closed", connectionClosedDetected[0]);
+    }
+    /**
+     * Fourth test: Open two sessions, close one, verify the other remains active
+     */
+    @Test
+    public void closeOneSessionKeepOtherOpenTest() throws IOException, InterruptedException {
+        System.out.println("\n--- Starting closeOneSessionKeepOtherOpenTest ---");
+
+        //Counts the number of connections closed (to check)
+        final int[] closedConnectionsCount = {0};
+
+        // Liste locale pour ce test spécifique
+        final List<String> serverReceivedMessages = Collections.synchronizedList(new ArrayList<>());
+
+        ServerListener serverListener = new ServerListener() {
+            @Override
+            public void onNewConnection(MessagingSession session) {
+                session.setListener(new MessageListener() {
+                    @Override
+                    public void onMessageReceived(String message) {
+                        serverReceivedMessages.add(message);
+                    }
+
+                    @Override
+                    public void onConnectionClosed() {
+                        // Adding one to counter
+                        synchronized(closedConnectionsCount) {
+                            closedConnectionsCount[0]++;
+                        }
+                        System.out.println("Server detected a session closure.");
+                    }
+                });
+                session.start();
+            }
+        };
+
+        server = new TCPServer(TCP_PORT, serverListener);
+        server.start();
+        Thread.sleep(100);
+
+        //Opening session A
+        TCPClient clientA = new TCPClient();
+        MessagingSession sessionA = clientA.connect("127.0.0.1", TCP_PORT, null);
+        messagingSessions.add(sessionA);
+
+        //Opening session B
+        TCPClient clientB = new TCPClient();
+        MessagingSession sessionB = clientB.connect("127.0.0.1", TCP_PORT, null);
+        messagingSessions.add(sessionB);
+
+        Thread.sleep(500);
+
+        //Closing only session A
+        System.out.println("Closing Session A...");
+        sessionA.closeSession();
+
+        Thread.sleep(1000);
+
+        assertEquals("Server should have detected exactly 1 closed connection", 1, closedConnectionsCount[0]);
+
+        //Testing that session B is still opened (send a message)
+        String msgB = "Message from B";
+        sessionB.sendMessage(msgB);
+
+        Thread.sleep(1000);
+
+        assertTrue("Server should receive message from the remaining open session", serverReceivedMessages.contains(msgB));
+        assertEquals("Server should still see only 1 closed connection", 1, closedConnectionsCount[0]);
     }
 
 }
