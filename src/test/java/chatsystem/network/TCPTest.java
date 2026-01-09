@@ -11,7 +11,7 @@ import java.util.List;
 
 import static org.junit.Assert.*;
 
-public class TCPTests {
+public class TCPTest {
 
     //Port on which the server is listening for incoming connexions
     public static final int TCP_PORT = 7483 ;
