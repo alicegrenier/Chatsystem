@@ -238,4 +238,75 @@ public class TCPTest {
         assertEquals("Server should still see only 1 closed connection", 1, closedConnectionsCount[0]);
     }
 
+    /**
+     * Fifth test: Bidirectional communication.
+     * Client sends "Ping", Server receives and replies "Pong", Client receives "Pong".
+     */
+    @Test
+    public void BidirectionalMessageTest() throws IOException, InterruptedException {
+        System.out.println("\n--- Starting BidirectionalMessageTest ---");
+
+        // Stocker la réponse reçue par le client
+        final String[] clientReceivedMessage = {""};
+
+        // 1. Configurer le serveur pour répondre "Pong" quand il reçoit "Ping"
+        ServerListener serverListener = new ServerListener() {
+            @Override
+            public void onNewConnection(MessagingSession session) {
+                session.setListener(new MessageListener() {
+                    @Override
+                    public void onMessageReceived(String message) {
+                        System.out.println("Server received: " + message);
+                        if (message.equals("Ping")) {
+                            session.sendMessage("Pong"); // Le serveur répond
+                        }
+                    }
+                    @Override
+                    public void onConnectionClosed() {}
+                });
+                session.start();
+            }
+        };
+
+        server = new TCPServer(TCP_PORT, serverListener);
+        server.start();
+        Thread.sleep(100);
+
+        // 2. Configurer le Client avec un Listener pour écouter la réponse
+        TCPClient client = new TCPClient();
+
+        // Listener CÔTÉ CLIENT
+        MessageListener clientListener = new MessageListener() {
+            @Override
+            public void onMessageReceived(String message) {
+                System.out.println("Client received: " + message);
+                clientReceivedMessage[0] = message;
+            }
+
+            @Override
+            public void onConnectionClosed() {
+                System.out.println("Client connection closed");
+            }
+        };
+
+        // Notez qu'on passe 'clientListener' ici au lieu de null
+        MessagingSession clientSession = client.connect("127.0.0.1", TCP_PORT, clientListener);
+        messagingSessions.add(clientSession);
+
+        // IMPORTANT : Si votre MessagingSession côté client n'est pas démarrée automatiquement
+        // dans connect(), il faut peut-être faire clientSession.start() ici.
+        // Si TCPClient.connect lance déjà le thread, c'est bon.
+        if (!clientSession.isAlive()) {
+            clientSession.start();
+        }
+
+        // 3. Action : Le client envoie Ping
+        clientSession.sendMessage("Ping");
+
+        Thread.sleep(1000);
+
+        // 4. Vérification : Le client a reçu Pong
+        assertEquals("Client should have received 'Pong' from server", "Pong", clientReceivedMessage[0]);
+    }
+
 }
