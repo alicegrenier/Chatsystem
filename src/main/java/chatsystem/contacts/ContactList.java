@@ -83,8 +83,10 @@ public final class ContactList {
     public synchronized void addContact(Contact contact) throws NicknameAlreadyExists {
         if (hasNickname(contact.getNickname())) {
             throw new NicknameAlreadyExists(contact.getNickname());
-        } else if (hasIPAddress(contact.getIpAddress())) {
+        } else if (hasIPAddress(contact.getIpAddress()) && !hasNickname(contact.getNickname())) {
             changeNickname(contact.getNickname(), contact.getIpAddress());
+        } else if (hasIPAddress(contact.getIpAddress()) && hasNickname(contact.getNickname())) {
+            throw new NicknameAlreadyExists(contact.getNickname());
         } else {
             this.contactList.add(contact) ;
             for (Observer obs : this.observers) {
