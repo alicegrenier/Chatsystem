@@ -82,9 +82,10 @@ public class UDPServer extends Thread {
 
                 // Extract sender information
                 InetAddress senderAddress = packet.getAddress();
+                String senderIp = senderAddress.getHostAddress() ;
 
                 // Create a UDPMessage object from the packet received
-                UDPMessage receivedMessage = new UDPMessage(content, senderAddress.toString()) ;
+                UDPMessage receivedMessage = new UDPMessage(content, senderIp) ;
                 System.out.println("[UDP-Server] creating UDP message");
                 // Analyze message content
                 receivedMessage.analyzeMessageContent();

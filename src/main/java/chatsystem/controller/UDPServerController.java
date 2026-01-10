@@ -21,7 +21,7 @@ public class UDPServerController implements UDPServer.Observer {
     public void handleUDPMessage(UDPMessage message) {
         try {
             String myIp = InetAddress.getLocalHost().getHostAddress();
-            if (message.getSenderAddress().contains(myIp)) {
+            if (message.getSenderAddress().equals(myIp)) {
                 return ;
             }
 
@@ -45,14 +45,14 @@ public class UDPServerController implements UDPServer.Observer {
                     } catch (NicknameAlreadyExists e) {
                         System.out.println("[UDP-Server-Controller-Observer] nickname already in the list : " + e.getMessage());
                     } catch (Exception e) {
-                        System.out.println(e.getMessage());
+                        System.out.println("[UDP-Server-Controller-Observer] failed to reply " + e.getMessage());
                         // Answer to sender
                     } try {
-                    InetAddress senderAddress = InetAddress.getByName(message.getSenderAddress()) ;
-                    UDPClient.send(senderAddress, myNickname, 1652);
+                    InetAddress target = InetAddress.getByName(message.getSenderAddress()) ;
+                    UDPClient.send(target, myNickname, 1652);
                     System.out.println("[UDP-Server-Controller-Observer] sent existence reply to " + senderAddress) ;
                     } catch (Exception e) {
-                        System.out.println(e.getMessage());
+                        System.out.println("[UDP-Server-Controller-Observer] failed to reply " + e.getMessage());
                     }
 
 
