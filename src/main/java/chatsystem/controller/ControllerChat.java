@@ -13,6 +13,8 @@ import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.IOException;
+import java.net.InetAddress;
+import java.util.List;
 
 public class ControllerChat implements MessageListener, ActionListener, ContactList.Observer {
 
@@ -20,6 +22,7 @@ public class ControllerChat implements MessageListener, ActionListener, ContactL
     private MessagingSession session;
     private Contact contact; // L'interlocuteur
     private ContactList contactList ;
+    private String myIp ; // for database
 
     /**
      * Constructeur CLIENT : On initie la connexion (Clic dans le menu)
@@ -27,9 +30,13 @@ public class ControllerChat implements MessageListener, ActionListener, ContactL
     public ControllerChat(Contact contact, ViewChat view) {
         this.contact = contact;
         this.view = view;
-        this.view.addSendListener(this); // On écoute le bouton envoyer
         this.contactList = ContactList.getInstance() ;
         this.contactList.addObserver(this) ;
+
+        initMyIp() ;
+        loadHistory() ;
+
+        this.view.addSendListener(this) ;
 
         try {
             // On utilise votre TCPClient pour se connecter
@@ -54,7 +61,11 @@ public class ControllerChat implements MessageListener, ActionListener, ContactL
         this.contactList = ContactList.getInstance() ;
         this.contactList.addObserver(this) ;
         this.session = session;
-        this.view.addSendListener(this);
+
+        initMyIp() ;
+        loadHistory() ;
+
+        this.view.addSendListener(this) ;
 
         // On s'enregistre comme listener sur la session existante créée par TCPServer
         this.session.setListener(this);
@@ -65,6 +76,27 @@ public class ControllerChat implements MessageListener, ActionListener, ContactL
         }
 
         setupWindowClosing();
+    }
+
+    // Retrieve local IP for database
+    private void initMyIp() {
+        try {
+            this.myIp = InetAddress.getLocalHost().getHostAddress() ;
+        } catch (Exception e) {
+            System.out.println("[CONTROLLER CHAT] Error while initializing ip " + e.getMessage()) ;
+        }
+    }
+
+    // Method to load message history
+    private void loadHistory() {
+        SwingUtilities.invokeLater(() -> {
+            // Retrieve raw messages from DB
+            List<String[]> history = DatabaseManager.getHistory(my, contact.getIpAddress()) ;
+
+            for (String[] msgData : history) {
+
+            }
+        }
     }
 
     @Override

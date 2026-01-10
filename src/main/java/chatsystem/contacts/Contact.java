@@ -14,9 +14,9 @@ public class Contact {
     private String ipAddress ;
 
 
-    public Contact(String init_nickname, String init_ipaddress) {
-        this.nickname = init_nickname ;
-        this.ipAddress = init_ipaddress ;
+    public Contact(String initNickname, String initIpaddress) {
+        this.nickname = initNickname ;
+        this.ipAddress = cleanIp(initIpaddress) ;
     }
 
     public String getNickname() {
@@ -35,12 +35,19 @@ public class Contact {
 
 
     public void setIpAddress(String ipAddress) {
-        this.ipAddress = ipAddress ;
+        this.ipAddress = cleanIp(ipAddress) ;
     }
 
 
     public String toString() {
         return "Nickname : " + this.nickname + " , IP address : " + this.ipAddress ;
+    }
+
+    private String cleanIp(String ip) {
+        if (ip != null && ip.startsWith("/")) {
+            return ip.substring(1) ;
+        }
+        return ip ;
     }
 
     @Override

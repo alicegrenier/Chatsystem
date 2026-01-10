@@ -29,7 +29,7 @@ public class ViewChat extends JFrame {
         super("Chat with " + contact.getNickname()) ;
 
         // Set up the window
-        this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE) ;
+        this.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE) ;
         // Define initial window size
         this.setSize(500, 400) ;
         // Center window on screen
@@ -84,8 +84,18 @@ public class ViewChat extends JFrame {
     }
 
     // Display message in history area
-    public void displayMessage(String sender, String message) {
-        historyArea.append("[" + sender + "] " + message + "\n");
+    public void displayMessage(String senderName, String message, String timestamp) {
+        // Displaying format [HH:mm:ss]
+        String timePart = timestamp ;
+        if(timestamp != null && timestamp.length() > 16) {
+            // if full format SQL, keep only hour for fast display
+            timePart = timestamp ;
+        } else if (timestamp == null) {
+            // if instant message, take local time
+            timePart = java.time.LocalTime.now().withNano(0).toString() ;
+        }
+
+        historyArea.append("[" + timePart + "] " + senderName + " \n" + message + "\n\n");
         // Automatic bottom scroll
         historyArea.setCaretPosition(historyArea.getDocument().getLength());
     }
