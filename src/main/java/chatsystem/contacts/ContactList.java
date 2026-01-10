@@ -31,6 +31,10 @@ public final class ContactList {
         this.observers.add(observer) ;
     }
 
+    public synchronized void removeObserver(Observer obs) {
+        this.observers.remove(obs) ;
+    }
+
     /**
      * Private constructor - prevents external instantiation.
      * Initializes an empty contact list.

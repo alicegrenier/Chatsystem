@@ -120,7 +120,8 @@ public class ControllerMenu implements ContactList.Observer {
     public void handleNicknameChanged(Contact contact, String previousNickname) {
         SwingUtilities.invokeLater(() -> {
             // Repaint list to update name
-            viewMenu.repaint();
+            // viewMenu.repaint() ;
+            viewMenu.getContactListUI().updateUI() ;
         });
     }
 

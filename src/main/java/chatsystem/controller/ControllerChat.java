@@ -1,6 +1,7 @@
 package chatsystem.controller;
 
 import chatsystem.contacts.Contact;
+import chatsystem.contacts.ContactList;
 import chatsystem.network.MessageListener;
 import chatsystem.network.MessagingSession;
 import chatsystem.network.TCPClient;
@@ -13,11 +14,12 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.IOException;
 
-public class ControllerChat implements MessageListener, ActionListener {
+public class ControllerChat implements MessageListener, ActionListener, ContactList.Observer {
 
     private ViewChat view;
     private MessagingSession session;
     private Contact contact; // L'interlocuteur
+    private ContactList contactList ;
 
     /**
      * Constructeur CLIENT : On initie la connexion (Clic dans le menu)
@@ -26,6 +28,8 @@ public class ControllerChat implements MessageListener, ActionListener {
         this.contact = contact;
         this.view = view;
         this.view.addSendListener(this); // On écoute le bouton envoyer
+        this.contactList = ContactList.getInstance() ;
+        this.contactList.addObserver(this) ;
 
         try {
             // On utilise votre TCPClient pour se connecter
@@ -47,6 +51,8 @@ public class ControllerChat implements MessageListener, ActionListener {
     public ControllerChat(MessagingSession session, Contact contact, ViewChat view) {
         this.contact = contact;
         this.view = view;
+        this.contactList = ContactList.getInstance() ;
+        this.contactList.addObserver(this) ;
         this.session = session;
         this.view.addSendListener(this);
 
@@ -61,12 +67,28 @@ public class ControllerChat implements MessageListener, ActionListener {
         setupWindowClosing();
     }
 
+    @Override
+    public void handleNicknameChanged(Contact contact, String previousNickname) {
+        if (contact.getIpAddress().equals(this.contact.getIpAddress())) {
+            SwingUtilities.invokeLater(() -> {
+                view.setChatTitle("Chat with " + contact.getNickname()) ;
+                view.displayMessage("System", previousNickname + " changed their name to " + contact.getNickname());
+            });
+        }
+    }
+
+    @Override
+    public void handleNewContact(Contact contact) {
+
+    }
+
     // Gérer la fermeture propre de la session quand on ferme la fenêtre
     private void setupWindowClosing() {
         this.view.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
                 if (session != null) session.closeSession();
+                contactList.removeObserver(ControllerChat.this) ;
             }
         });
     }

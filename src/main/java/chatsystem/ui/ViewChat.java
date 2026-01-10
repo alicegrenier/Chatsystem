@@ -79,6 +79,10 @@ public class ViewChat extends JFrame {
         messageField.setText("");
     }
 
+    public void setChatTitle(String title) {
+        this.setTitle(title) ;
+    }
+
     // Display message in history area
     public void displayMessage(String sender, String message) {
         historyArea.append("[" + sender + "] " + message + "\n");

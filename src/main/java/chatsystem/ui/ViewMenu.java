@@ -94,6 +94,9 @@ public class ViewMenu extends JFrame {
         return newNicknameField.getText() ;
     }
 
+    public JList<Contact> getContactListUI() {
+        return this.contactListUI ;
+    }
     public void addChangeNicknameListener(ActionListener listener) {
         changeNicknameButton.addActionListener(listener) ;
     }
