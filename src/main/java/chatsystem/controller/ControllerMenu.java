@@ -2,10 +2,13 @@ package chatsystem.controller;
 
 import chatsystem.contacts.Contact;
 import chatsystem.contacts.ContactList;
+import chatsystem.network.UDPClient;
 import chatsystem.ui.ViewChat;
 import chatsystem.ui.ViewMenu;
 
 import javax.swing.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.net.InetAddress;
@@ -44,6 +47,39 @@ public class ControllerMenu implements ContactList.Observer {
                 }
             }
         });
+
+        this.viewMenu.addChangeNicknameListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent actionEvent) {
+                String newPseudo = viewMenu.getNewNicknameText().trim() ;
+                // Basic check
+                if(newPseudo.isEmpty() || newPseudo.equals(nickname)) {
+                    return ;
+                }
+
+                // Local check
+                if(model.hasNickname(newPseudo)) {
+                    JOptionPane.showMessageDialog(viewMenu, "Nickname " + newPseudo + " is already taken", "Error", JOptionPane.ERROR_MESSAGE) ;
+                } else {
+                    performNicknameChange(newPseudo) ;
+                }
+            }
+        });
+    }
+
+    private void performNicknameChange(String newPseudo) {
+        try {
+            // Notify network (broadcast)
+            UDPClient.broadcastAll("#CHANGE#" + newPseudo, 1652) ;
+
+            // Local update
+            System.out.println("[CONTROLLER MENU] Changing local nickname to " + newPseudo) ;
+            this.nickname = newPseudo ;
+            viewMenu.updateWelcomeMessage(newPseudo) ;
+        } catch (Exception e) {
+            System.out.println("[CONTROLLER MENU] Could not perform nickname change " + e.getMessage()) ;
+            JOptionPane.showMessageDialog(viewMenu, "Error while trying to change nickname") ;
+        }
     }
 
     // Method called when user double-clicks on contact

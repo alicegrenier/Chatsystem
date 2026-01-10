@@ -4,6 +4,7 @@ import chatsystem.contacts.Contact;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 
 public class ViewMenu extends JFrame {
@@ -13,8 +14,14 @@ public class ViewMenu extends JFrame {
     private static String menuWindowTitle = "ChatSystem menu";
 
     private JPanel panelMenu ;
+    private JPanel topPanel ;
+    private JPanel northContainer ;
 
     private JLabel welcomeLabel ;
+
+    private JTextField newNicknameField ;
+
+    private JButton changeNicknameButton ;
 
     // Contact list components
     private JList<Contact> contactListUI ;
@@ -38,6 +45,20 @@ public class ViewMenu extends JFrame {
         welcomeLabel.setFont(new Font("Serif", Font.BOLD, 24)) ;
         welcomeLabel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10)) ;
         panelMenu.add(welcomeLabel, BorderLayout.EAST) ;
+
+        // Pseudo changing area
+        topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT)) ;
+        topPanel.add(new JLabel("New nickname")) ;
+        newNicknameField = new JTextField(10) ;
+        topPanel.add(newNicknameField) ;
+        changeNicknameButton = new JButton("Change") ;
+        topPanel.add(changeNicknameButton) ;
+        // Add this panel to NORTH area
+        northContainer = new JPanel(new GridLayout(2, 1)) ;
+        northContainer.add(welcomeLabel) ;
+        northContainer.add(topPanel) ;
+
+        panelMenu.add(northContainer, BorderLayout.NORTH) ;
 
         // Add contact list
         listModel = new DefaultListModel<>() ;
@@ -66,6 +87,22 @@ public class ViewMenu extends JFrame {
 
         // Make window visible
         this.setVisible(true) ;
+    }
+
+    // Getters for controller
+    public String getNewNicknameText() {
+        return newNicknameField.getText() ;
+    }
+
+    public void addChangeNicknameListener(ActionListener listener) {
+        changeNicknameButton.addActionListener(listener) ;
+    }
+
+    // Update welcome label locally
+    public void updateWelcomeMessage(String newNickname) {
+        this.nickname = newNickname ;
+        this.welcomeLabel.setText("Welcome " + newNickname + " !") ;
+        this.newNicknameField.setText("") ;
     }
 
     // Methods to manipulate contact list from controller
