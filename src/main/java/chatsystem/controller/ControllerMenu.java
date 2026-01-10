@@ -72,13 +72,6 @@ public class ControllerMenu implements ContactList.Observer {
 
                     // Send de connection message to everybody
                     UDPClient.broadcastAll("#QUIT#", 1652) ;
-
-                    // Stop server
-                    /*if (ViewManager.mainServer != null) {
-                        ViewManager.mainServer.setRunning(false) ;
-                    } if (ViewManager.tcpServer != null) {
-                        ViewManager.tcpServer.stopServer() ;
-                    }*/
                 } catch (Exception exc) {
                     System.out.println("[CONTROLLER MENU] Error while closing chatsystem " + exc.getMessage()) ;
                 }
