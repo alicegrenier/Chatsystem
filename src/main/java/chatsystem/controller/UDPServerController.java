@@ -50,7 +50,7 @@ public class UDPServerController implements UDPServer.Observer {
                     } try {
                     InetAddress target = InetAddress.getByName(message.getSenderAddress()) ;
                     UDPClient.send(target, myNickname, 1652);
-                    System.out.println("[UDP-Server-Controller-Observer] sent existence reply to " + senderAddress) ;
+                    System.out.println("[UDP-Server-Controller-Observer] sent existence reply to " + target) ;
                     } catch (Exception e) {
                         System.out.println("[UDP-Server-Controller-Observer] failed to reply " + e.getMessage());
                     }
