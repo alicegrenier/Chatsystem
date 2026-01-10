@@ -42,4 +42,22 @@ public class Contact {
     public String toString() {
         return "Nickname : " + this.nickname + " , IP address : " + this.ipAddress ;
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) {
+            return false  ;
+        } else {
+            Contact contact = (Contact) o;
+            return this.nickname.equals(contact.nickname) && this.ipAddress.equals(contact.ipAddress) ;
+        }
+    }
+
+    @Override
+    public int hashCode() {
+        int result = this.nickname.hashCode();
+        result = 56 * result + this.ipAddress.hashCode();
+        return result;
+    }
 }

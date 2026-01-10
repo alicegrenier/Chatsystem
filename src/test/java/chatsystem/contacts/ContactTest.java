@@ -6,80 +6,76 @@ import static org.junit.Assert.*;
 public class ContactTest {
 
     /**
-     * Vérifie que le constructeur assigne bien les valeurs
+     * Test that the constructor assigns the values
      */
     @Test
-    public void testConstructorAndGetters() {
+    public void constructorAndGettersTest() {
+        System.out.println("--- Starting constructorAndGettersTest ---");
         String nickname = "Alice";
-        String ip = "192.168.0.1";
+        String ip = "192.168.0.67";
 
-        Contact c = new Contact(nickname, ip);
+        Contact contact = new Contact(nickname, ip);
 
-        assertEquals("Le pseudo doit être celui passé au constructeur", nickname, c.getNickname());
-        assertEquals("L'IP doit être celle passée au constructeur", ip, c.getIpAddress());
+        assertEquals("Pseudonym should be equal to the argument given to the constructor", nickname, contact.getNickname());
+        assertEquals("IP should be equal to the argument given to the constructor", ip, contact.getIpAddress());
     }
 
     /**
-     * CRITIQUE : Teste l'égalité entre deux objets différents
-     * mais ayant les mêmes données (Value Equality).
+     * Tests equality between two different objects but having the same values
      */
     @Test
-    public void testEquals() {
+    public void equalsTest() {
+        System.out.println("--- Starting equalsTest ---");
         Contact c1 = new Contact("Bob", "10.0.0.1");
-        Contact c2 = new Contact("Bob", "10.0.0.1"); // Même données que c1
-        Contact c3 = new Contact("Charlie", "10.0.0.1"); // Pseudo différent
-        Contact c4 = new Contact("Bob", "10.0.0.2"); // IP différente
+        Contact c2 = new Contact("Bob", "10.0.0.1"); // Same data as c1
+        Contact c3 = new Contact("Charlie", "10.0.0.1"); // Different pseudonym
+        Contact c4 = new Contact("Bob", "10.0.0.2"); // Different IP
 
-        // 1. Reflexivité
-        assertEquals("Un objet doit être égal à lui-même", c1, c1);
+        assertEquals("An object should be equal to itself", c1, c1);
 
-        // 2. Symétrie (Objets distincts en mémoire, mais contenu identique)
-        assertEquals("Deux contacts avec les mêmes infos doivent être égaux", c1, c2);
-        assertEquals("Deux contacts avec les mêmes infos doivent être égaux", c2, c1);
+        assertEquals("Two contacts with same information should be equal", c1, c2);
+        assertEquals("Two contacts with same information should be equal", c2, c1);
 
-        // 3. Différences
-        assertNotEquals("Doit être différent si le pseudo change", c1, c3);
-        assertNotEquals("Doit être différent si l'IP change", c1, c4);
+        assertNotEquals("Should be different if pseudonym changes", c1, c3);
+        assertNotEquals("Should be different if ip changes", c1, c4);
 
-        // 4. Null et autres types
-        assertNotEquals("Ne doit pas être égal à null", c1, null);
-        assertNotEquals("Ne doit pas être égal à une String", c1, "Bob");
+        assertNotEquals("Should not be null", c1, null);
+        assertNotEquals("Should not be a string", c1, "Bob");
     }
 
     /**
-     * CRITIQUE : Teste le contrat hashCode.
-     * Si deux objets sont equals(), ils DOIVENT avoir le même hashCode.
-     * C'est vital pour les HashMap ou HashSet.
+     * Testing hashcode
+     * If two objects are equal they should have the same hashCode
      */
     @Test
-    public void testHashCode() {
+    public void hashCodeTest() {
+        System.out.println("--- Starting hashCodeTest ---");
         Contact c1 = new Contact("Alice", "127.0.0.1");
         Contact c2 = new Contact("Alice", "127.0.0.1");
 
-        assertEquals(c1, c2); // Pré-requis
-        assertEquals("Si equals est vrai, hashCode doit être identique", c1.hashCode(), c2.hashCode());
+        assertEquals(c1, c2);
+        assertEquals("If equals is true, hashCode should be the same", c1.hashCode(), c2.hashCode());
     }
 
     /**
-     * Teste l'affichage (ToString).
-     * Utile pour le débogage et l'affichage dans certaines JList par défaut.
+     * Testing toString() method.
      */
     @Test
-    public void testToString() {
-        Contact c = new Contact("Zorro", "1.1.1.1");
+    public void toStringTest() {
+        System.out.println("--- Starting toStringTest ---");
+        Contact c = new Contact("Alice", "12.34.56.78");
         String str = c.toString();
 
         assertNotNull(str);
-        // On vérifie juste que le string contient au moins le pseudo
-        assertTrue("Le toString doit contenir le pseudo", str.contains("Zorro"));
+        assertTrue("toString should contain pseudonym", str.contains("Alice"));
     }
 
     /**
-     * Teste les setters (si ta classe Contact en possède).
+     * Testing setters.
      */
     @Test
-    public void testSetters() {
-        Contact c = new Contact("OldName", "0.0.0.0");
+    public void settersTest() {
+        Contact c = new Contact("OldName", "12.34.56.78");
 
         c.setNickname("NewName");
         assertEquals("NewName", c.getNickname());

@@ -88,8 +88,8 @@ public class TCPTest {
      * Second test: multiple clients open sessions and send messages
      */
     @Test
-    public void MultipleClientSessionsTest() throws IOException, InterruptedException {
-        System.out.println("\n--- Starting MultipleClientSessionsTest ---");
+    public void multipleClientSessionsTest() throws IOException, InterruptedException {
+        System.out.println("\n--- Starting multipleClientSessionsTest ---");
         int nbClients = 3 ;
 
         ServerListener serverListener = new ServerListener() {
@@ -243,13 +243,12 @@ public class TCPTest {
      * Client sends "Ping", Server receives and replies "Pong", Client receives "Pong".
      */
     @Test
-    public void BidirectionalMessageTest() throws IOException, InterruptedException {
-        System.out.println("\n--- Starting BidirectionalMessageTest ---");
+    public void bidirectionalMessageTest() throws IOException, InterruptedException {
+        System.out.println("\n--- Starting bidirectionalMessageTest ---");
 
-        // Stocker la réponse reçue par le client
+        // Store answer received by client
         final String[] clientReceivedMessage = {""};
 
-        // 1. Configurer le serveur pour répondre "Pong" quand il reçoit "Ping"
         ServerListener serverListener = new ServerListener() {
             @Override
             public void onNewConnection(MessagingSession session) {
@@ -258,7 +257,7 @@ public class TCPTest {
                     public void onMessageReceived(String message) {
                         System.out.println("Server received: " + message);
                         if (message.equals("Ping")) {
-                            session.sendMessage("Pong"); // Le serveur répond
+                            session.sendMessage("Pong");
                         }
                     }
                     @Override
@@ -272,10 +271,9 @@ public class TCPTest {
         server.start();
         Thread.sleep(100);
 
-        // 2. Configurer le Client avec un Listener pour écouter la réponse
         TCPClient client = new TCPClient();
 
-        // Listener CÔTÉ CLIENT
+        // Listener for client to receive messages
         MessageListener clientListener = new MessageListener() {
             @Override
             public void onMessageReceived(String message) {
@@ -289,23 +287,17 @@ public class TCPTest {
             }
         };
 
-        // Notez qu'on passe 'clientListener' ici au lieu de null
         MessagingSession clientSession = client.connect("127.0.0.1", TCP_PORT, clientListener);
         messagingSessions.add(clientSession);
 
-        // IMPORTANT : Si votre MessagingSession côté client n'est pas démarrée automatiquement
-        // dans connect(), il faut peut-être faire clientSession.start() ici.
-        // Si TCPClient.connect lance déjà le thread, c'est bon.
         if (!clientSession.isAlive()) {
             clientSession.start();
         }
 
-        // 3. Action : Le client envoie Ping
         clientSession.sendMessage("Ping");
 
         Thread.sleep(1000);
 
-        // 4. Vérification : Le client a reçu Pong
         assertEquals("Client should have received 'Pong' from server", "Pong", clientReceivedMessage[0]);
     }
 
