@@ -4,13 +4,11 @@ import chatsystem.contacts.Contact;
 import chatsystem.contacts.ContactList;
 import chatsystem.network.UDPClient;
 import chatsystem.ui.ViewChat;
+import chatsystem.ui.ViewManager;
 import chatsystem.ui.ViewMenu;
 
 import javax.swing.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
+import java.awt.event.*;
 import java.net.InetAddress;
 
 public class ControllerMenu implements ContactList.Observer {
@@ -62,6 +60,27 @@ public class ControllerMenu implements ContactList.Observer {
                     JOptionPane.showMessageDialog(viewMenu, "Nickname " + newPseudo + " is already taken", "Error", JOptionPane.ERROR_MESSAGE) ;
                 } else {
                     performNicknameChange(newPseudo) ;
+                }
+            }
+        });
+
+        this.viewMenu.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                try {
+                    System.out.println("[CONTROLLER MENU] Closing application...") ;
+
+                    // Send de connection message to everybody
+                    UDPClient.broadcastAll("#QUIT#", 1652) ;
+
+                    // Stop server
+                    /*if (ViewManager.mainServer != null) {
+                        ViewManager.mainServer.setRunning(false) ;
+                    } if (ViewManager.tcpServer != null) {
+                        ViewManager.tcpServer.stopServer() ;
+                    }*/
+                } catch (Exception exc) {
+                    System.out.println("[CONTROLLER MENU] Error while closing chatsystem " + exc.getMessage()) ;
                 }
             }
         });

@@ -41,7 +41,7 @@ public class UDPMessage {
 
     public void analyzeMessageContent() {
         ContactList contacts = ContactList.getInstance() ;
-        if  (this.content.equals("EXIT-CHATSYSTEM")){
+        if  (this.content.equals("#EXIT#")){
             this.messageType = 1 ;
             System.out.println("[UDP-Message] message is quitting type (1)");
         } else if (this.content.startsWith("#CHANGE#")) {

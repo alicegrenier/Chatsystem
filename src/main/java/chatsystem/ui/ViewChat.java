@@ -29,7 +29,7 @@ public class ViewChat extends JFrame {
         super("Chat with " + contact.getNickname()) ;
 
         // Set up the window
-        this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE) ;
+        this.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE) ;
         // Define initial window size
         this.setSize(500, 400) ;
         // Center window on screen

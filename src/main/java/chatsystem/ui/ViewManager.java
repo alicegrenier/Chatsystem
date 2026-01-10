@@ -90,7 +90,7 @@ public class ViewManager {
             // Launch Menu
             viewMenu = new ViewMenu(nickname) ;
             // Create controller to link both
-            new ControllerMenu(viewMenu, contactList, nickname);
+            ControllerMenu controllerMenu = new ControllerMenu(viewMenu, contactList, nickname);
 
         } catch (Exception e) {
             System.out.println("[VIEW MANAGER] " + e.getMessage());
