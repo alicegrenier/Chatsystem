@@ -44,13 +44,22 @@ public class UDPMessage {
         if  (this.content.equals("EXIT-CHATSYSTEM")){
             this.messageType = 1 ;
             System.out.println("[UDP-Message] message is quitting type (1)");
-        } else if (contacts.hasIPAddress(this.senderAddress)) {
+        } else if (this.content.startsWith("#CHANGE#")) {
             this.messageType = 2 ;
             System.out.println("[UDP-Message] message is nickname changing type (2)");
         } else {
             this.messageType = 3 ;
-            System.out.println("[UDP-Message] message is nickname type (3)");
+            System.out.println("[UDP-Message] message is nickname type 3 (login/discovery)");
         }
+    }
+
+    // Method to retrieve "clean" pseudp
+    public String getPayload() {
+        if (this.messageType == 2 && this.content.startsWith("#CHANGE#")) {
+            // Remove #CHANGE#
+            return this.content.substring(8) ;
+        }
+        return this.content ;
     }
 
     public Contact getContact() {
