@@ -6,6 +6,7 @@ import chatsystem.network.MessageListener;
 import chatsystem.network.MessagingSession;
 import chatsystem.network.TCPClient;
 import chatsystem.ui.ViewChat;
+import chatsystem.util.database.DatabaseManager;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
@@ -91,12 +92,22 @@ public class ControllerChat implements MessageListener, ActionListener, ContactL
     private void loadHistory() {
         SwingUtilities.invokeLater(() -> {
             // Retrieve raw messages from DB
-            List<String[]> history = DatabaseManager.getHistory(my, contact.getIpAddress()) ;
+            List<String[]> history = DatabaseManager.getHistory(myIp, contact.getIpAddress()) ;
 
             for (String[] msgData : history) {
+                String senderIp = msgData[0] ;
+                String content = msgData[1] ;
+                String date = msgData[2] ;
 
+                String senderName ;
+                if (senderIp.equals(myIp)) {
+                    senderName = "Me" ;
+                } else {
+                    senderName = contact.getNickname() ;
+                }
+                view.displayMessage(senderName, content, date) ;
             }
-        }
+        });
     }
 
     @Override
@@ -104,15 +115,13 @@ public class ControllerChat implements MessageListener, ActionListener, ContactL
         if (contact.getIpAddress().equals(this.contact.getIpAddress())) {
             SwingUtilities.invokeLater(() -> {
                 view.setChatTitle("Chat with " + contact.getNickname()) ;
-                view.displayMessage("System", previousNickname + " changed their name to " + contact.getNickname());
+                view.displayMessage("System", previousNickname + " changed their name to " + contact.getNickname(), null);
             });
         }
     }
 
     @Override
-    public void handleNewContact(Contact contact) {
-
-    }
+    public void handleNewContact(Contact contact) {}
 
     // Gérer la fermeture propre de la session quand on ferme la fenêtre
     private void setupWindowClosing() {
@@ -130,11 +139,13 @@ public class ControllerChat implements MessageListener, ActionListener, ContactL
     public void actionPerformed(ActionEvent e) {
         String content = view.getMessageText();
         if (!content.trim().isEmpty()) {
-            // 1. Envoyer le message sur le réseau
+            // Envoyer le message sur le réseau
             session.sendMessage(content);
-            // 2. L'afficher localement (Moi)
-            view.displayMessage("Me", content);
-            // 3. Vider le champ
+            // L'afficher localement (Moi)
+            view.displayMessage("Me", content, null);
+            // Save in DB
+            DatabaseManager.insertMessage(myIp, contact.getIpAddress(), content) ;
+            // Vider le champ
             view.clearMessageField();
         }
     }
@@ -142,16 +153,18 @@ public class ControllerChat implements MessageListener, ActionListener, ContactL
     // --- Réseau : Un message est reçu (TCP) ---
     @Override
     public void onMessageReceived(String message) {
+        // Save in DB, here sender is distant contact
+        DatabaseManager.insertMessage(contact.getIpAddress(), myIp, message) ;
         // Swing n'est pas thread-safe, il faut utiliser invokeLater pour toucher à l'UI
         SwingUtilities.invokeLater(() -> {
-            view.displayMessage(contact.getNickname(), message);
+            view.displayMessage(contact.getNickname(), message, null) ;
         });
     }
 
     @Override
     public void onConnectionClosed() {
         SwingUtilities.invokeLater(() -> {
-            JOptionPane.showMessageDialog(view, "La conversation est terminée.");
+            JOptionPane.showMessageDialog(view, "Chat is over");
             view.dispose();
         });
     }
