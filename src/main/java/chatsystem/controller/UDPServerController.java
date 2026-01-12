@@ -1,5 +1,6 @@
 package chatsystem.controller;
 
+import chatsystem.contacts.Contact;
 import chatsystem.contacts.ContactList;
 import chatsystem.contacts.NicknameAlreadyExists;
 import chatsystem.network.UDPClient;
@@ -29,8 +30,15 @@ public class UDPServerController implements UDPServer.Observer {
 
             switch (message.getMessageType()) {
                 case 1:
-                    contactList.removeContact(message.getContact());
-                    System.out.println("[UDP-Server-Controller-Observer] removing contact from contact list");
+                    String ipToRemove = message.getSenderAddress() ;
+                    Contact contactToRemove = contactList.getContactByIp(ipToRemove) ;
+
+                    if (contactToRemove != null) {
+                        contactList.removeContact(contactToRemove);
+                        System.out.println("[UDP-Server-Controller-Observer] removing contact from contact list");
+                    } else {
+                        System.out.println("[UDP-Server-Controller-Observer] received QUIT from unknown IP " + ipToRemove);
+                    }
                     break;
 
                 case 2:
@@ -76,8 +84,15 @@ public class UDPServerController implements UDPServer.Observer {
             // 2 -> change nickname
             // 3 -> nickname
             case 1: // quit Chatsystem -> update contact list by removing contact
-                contactList.removeContact(message.getContact()) ;
-                System.out.println("[UDP SERVER CONTROLLER] removing contact from contact list") ;
+                String ipToRemove = message.getSenderAddress() ;
+                Contact contactToRemove = contactList.getContactByIp(ipToRemove) ;
+
+                if (contactToRemove != null) {
+                    contactList.removeContact(contactToRemove);
+                    System.out.println("[UDP-Server-Controller-Observer] removing contact from contact list");
+                } else {
+                    System.out.println("[UDP-Server-Controller-Observer] received QUIT from unknown IP " + ipToRemove);
+                }
                 break ;
             case 2: // change nickname -> update contact list by changing nickname
                 contactList.changeNickname(message.getPayload(), message.getSenderAddress()) ;

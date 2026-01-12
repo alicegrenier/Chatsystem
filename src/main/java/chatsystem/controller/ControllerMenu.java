@@ -140,7 +140,7 @@ public class ControllerMenu implements ContactList.Observer {
         // Use invokelater for thread safety, as Swing is not thread safe and handleNewContact comes from thread UDP
         SwingUtilities.invokeLater(() -> {
             // If someone reconnects, they are removed from the disconnected users list
-            viewMenu.removeDisconnectedContact(contact) ;
+            viewMenu.removeDisconnectedContactByIp(contact.getIpAddress()); ;
             // And added to the connected users list
             viewMenu.addContactToList(contact);
         });

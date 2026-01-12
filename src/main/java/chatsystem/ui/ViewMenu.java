@@ -108,16 +108,20 @@ public class ViewMenu extends JFrame {
         JScrollPane disconnectedScroll = new JScrollPane(disconnectedListUI) ;
         disconnectedScroll.setBorder(BorderFactory.createTitledBorder("Disconnected classmates")) ;
 
-        // Split lists
-        JSplitPane splitPane = new JSplitPane(JSplitPane.VERTICAL_SPLIT, connectedScroll, disconnectedScroll) ;
-        splitPane.setDividerLocation(150) ;
-        splitPane.setResizeWeight(0.5);
-        splitPane.setPreferredSize(new Dimension(200, 0)) ;
+        connectedScroll.setMinimumSize(new Dimension(150, 100)) ;
+        disconnectedScroll.setMinimumSize(new Dimension(150, 100)) ;
 
-        panelMenu.add(splitPane, BorderLayout.WEST) ;
+        // Split lists
+        JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, connectedScroll, disconnectedScroll) ;
+        splitPane.setResizeWeight(0.5);
+        splitPane.setPreferredSize(new Dimension(400, 100)) ;
+
+        panelMenu.add(splitPane, BorderLayout.CENTER) ;
 
         // Make window visible
         this.setVisible(true) ;
+
+        splitPane.setDividerLocation(150) ;
     }
 
     // Getters for controller
@@ -130,6 +134,7 @@ public class ViewMenu extends JFrame {
     }
     public void addChangeNicknameListener(ActionListener listener) {
         changeNicknameButton.addActionListener(listener) ;
+        newNicknameField.addActionListener(listener);
     }
 
     // Update welcome label locally
@@ -173,7 +178,18 @@ public class ViewMenu extends JFrame {
         disconnectedModel.removeElement(contact) ;
     }
 
+    public void removeDisconnectedContactByIp(String ipAddress) {
+        for (int i = 0 ; i < disconnectedModel.getSize() ; i++) {
+            Contact c = disconnectedModel.get(i) ;
+            if (c.getIpAddress().equals(ipAddress)) {
+                disconnectedModel.remove(i) ;
+                return ;
+            }
+        }
+    }
+
     public void addDisconnectedListListener(MouseAdapter listener) {
         disconnectedListUI.addMouseListener(listener) ;
     }
+
 }
