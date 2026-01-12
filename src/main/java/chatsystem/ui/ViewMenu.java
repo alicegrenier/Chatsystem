@@ -84,8 +84,6 @@ public class ViewMenu extends JFrame {
 
         // Add scrollpane in case there are many contacts connected
         JScrollPane connectedScroll = new JScrollPane(contactListUI) ;
-        // Set width to 200px
-        // scrollPane.setPreferredSize(new Dimension(200, 0)) ;
         connectedScroll.setBorder(BorderFactory.createTitledBorder("Connected classmates")) ;
 
         // Add disconnected users contact list
@@ -108,8 +106,6 @@ public class ViewMenu extends JFrame {
 
         // Add scrollpane in case there are many contacts connected
         JScrollPane disconnectedScroll = new JScrollPane(disconnectedListUI) ;
-        // Set width to 200px
-        // scrollPane.setPreferredSize(new Dimension(200, 0)) ;
         disconnectedScroll.setBorder(BorderFactory.createTitledBorder("Disconnected classmates")) ;
 
         // Split lists

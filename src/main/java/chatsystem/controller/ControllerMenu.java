@@ -40,7 +40,7 @@ public class ControllerMenu implements ContactList.Observer {
                     int index = list.locationToIndex(event.getPoint());
                     if (index >= 0) {
                         Contact selectedContact = (Contact) list.getModel().getElementAt(index);
-                        openChatSession(selectedContact, true);
+                        openChatSession(selectedContact, false);
                     }
                 }
             }

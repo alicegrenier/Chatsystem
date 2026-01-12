@@ -92,8 +92,10 @@ public class ControllerChat implements MessageListener, ActionListener, ContactL
         if(isReadOnly) {
             view.disableInput();
             setupWindowClosing();
+
         } else {
             this.view.addSendListener(this);
+
             try {
                 TCPClient client = new TCPClient();
                 this.session = client.connect(contact.getIpAddress(), 1652, this) ;

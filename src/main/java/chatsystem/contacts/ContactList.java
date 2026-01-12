@@ -65,25 +65,6 @@ public final class ContactList {
         return new ArrayList<>(this.contactList) ;
     }
 
-    /**
-     * Adds a new contact to the contact list.
-     * Synchronized to prevent concurrent write conflicts.
-     * @param contact The Contact object to add
-     */
-    /*public synchronized void addContact(Contact contact) throws NicknameAlreadyExists, IPAddressAlreadyAssigned{
-        if (hasNickname(contact.getNickname())) {
-            throw new NicknameAlreadyExists(contact.getNickname());
-        } else if (hasIPAddress(contact.getIpAddress())) {
-            throw new IPAddressAlreadyAssigned(contact.getIpAddress());
-        } else {
-            this.contactList.add(contact) ;
-            for (Observer obs : this.observers) {
-                obs.handleNewContact(contact);
-            }
-        }
-
-    }*/
-
     public synchronized void addContact(Contact contact) throws NicknameAlreadyExists {
         if (hasNickname(contact.getNickname())) {
             throw new NicknameAlreadyExists(contact.getNickname());
@@ -103,6 +84,7 @@ public final class ContactList {
     public synchronized void removeContact(Contact contact) {
 
         this.contactList.remove(contact) ;
+
         for(Observer obs : this.observers) {
             obs.handleContactRemoved(contact) ;
         }
