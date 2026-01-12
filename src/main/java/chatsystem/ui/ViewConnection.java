@@ -67,6 +67,8 @@ public class ViewConnection extends JFrame{
 
     public void addConnectionListener(ActionListener listener) {
         logInButton.addActionListener(listener) ;
+        username.addActionListener(listener);
+        username.setActionCommand("LOG_IN");
     }
 
     public void refreshWindow() {

@@ -88,7 +88,7 @@ public class ViewMenu extends JFrame {
 
         // Add disconnected users contact list
         disconnectedModel = new DefaultListModel<>() ;
-        disconnectedListUI = new JList<>(listModel) ;
+        disconnectedListUI = new JList<>(disconnectedModel) ;
 
         // Custom Renderer to display only pseudo and make them grey
         disconnectedListUI.setCellRenderer(new DefaultListCellRenderer() {
@@ -111,6 +111,7 @@ public class ViewMenu extends JFrame {
         // Split lists
         JSplitPane splitPane = new JSplitPane(JSplitPane.VERTICAL_SPLIT, connectedScroll, disconnectedScroll) ;
         splitPane.setDividerLocation(150) ;
+        splitPane.setResizeWeight(0.5);
         splitPane.setPreferredSize(new Dimension(200, 0)) ;
 
         panelMenu.add(splitPane, BorderLayout.WEST) ;
