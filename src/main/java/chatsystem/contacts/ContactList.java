@@ -21,7 +21,7 @@ public final class ContactList {
 
     public interface Observer {
         void handleNewContact(Contact contact);
-        //void handleContactRemoved(Contact contact);
+        void handleContactRemoved(Contact contact);
         void handleNicknameChanged(Contact contact, String previousNickname) ;
     }
 
@@ -101,7 +101,11 @@ public final class ContactList {
     }
 
     public synchronized void removeContact(Contact contact) {
+
         this.contactList.remove(contact) ;
+        for(Observer obs : this.observers) {
+            obs.handleContactRemoved(contact) ;
+        }
     }
 
     public synchronized boolean hasNickname(String nickname) {

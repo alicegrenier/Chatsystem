@@ -46,6 +46,22 @@ public class ControllerMenu implements ContactList.Observer {
             }
         });
 
+        this.viewMenu.addDisconnectedListListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent event) {
+                JList list = (JList) event.getSource() ;
+                if(event.getClickCount() == 2) {
+                    int index = list.locationToIndex(event.getPoint()) ;
+
+                    if (index >= 0) {
+                        Contact selectedContact = (Contact) list.getModel().getElementAt(index) ;
+                        // Read-only mode
+                        openChatSession(selectedContact, true) ;
+                    }
+                }
+            }
+        });
+
         this.viewMenu.addChangeNicknameListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent actionEvent) {
@@ -95,7 +111,7 @@ public class ControllerMenu implements ContactList.Observer {
     }
 
     // Method called when user double-clicks on contact
-    private void openChatSession(Contact contact) {
+    private void openChatSession(Contact contact, boolean isReadOnly) {
         try {
             System.out.println("[CONTROLLER MENU] Opening chat with " + contact.getNickname()) ;
 
@@ -107,7 +123,7 @@ public class ControllerMenu implements ContactList.Observer {
             ViewChat chatWindow = new ViewChat(contact, me) ;
 
             // Create controller (launch TCP session with TCP client)
-            new ControllerChat(contact, chatWindow) ;
+            new ControllerChat(contact, chatWindow, isReadOnly) ;
 
             //JOptionPane.showMessageDialog(viewMenu, "Opening chat with " + contact.getNickname()) ;
 
@@ -123,6 +139,9 @@ public class ControllerMenu implements ContactList.Observer {
     public void handleNewContact(Contact contact) {
         // Use invokelater for thread safety, as Swing is not thread safe and handleNewContact comes from thread UDP
         SwingUtilities.invokeLater(() -> {
+            // If someone reconnects, they are removed from the disconnected users list
+            viewMenu.removeDisconnectedContact(contact) ;
+            // And added to the connected users list
             viewMenu.addContactToList(contact);
         });
     }
@@ -137,13 +156,14 @@ public class ControllerMenu implements ContactList.Observer {
         });
     }
 
-    /*
+
     @Override
     public void handleContactRemoved(Contact contact) {
         SwingUtilities.invokeLater(() -> {
-            view.removeContactFromList(contact);
+            viewMenu.removeContactFromList(contact);
+            viewMenu.addDisconnectedContact(contact) ;
         });
     }
-    */
+
 
 }

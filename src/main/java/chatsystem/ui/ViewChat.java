@@ -106,4 +106,11 @@ public class ViewChat extends JFrame {
         messageField.addActionListener(listener);
     }
 
+    // Read-only mode
+    public void disableInput() {
+        messageField.setEditable(false) ;
+        messageField.setText("Tour classmate is currently disconnected") ;
+        sendButton.setEnabled(false) ;
+    }
+
 }

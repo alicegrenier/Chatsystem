@@ -23,9 +23,13 @@ public class ViewMenu extends JFrame {
 
     private JButton changeNicknameButton ;
 
-    // Contact list components
+    // Contact list components for connected users
     private JList<Contact> contactListUI ;
     private DefaultListModel<Contact> listModel ;
+
+    // Contact list components for disconnected users
+    private JList<Contact> disconnectedListUI ;
+    private DefaultListModel<Contact> disconnectedModel ;
 
     public ViewMenu(String nickname) {
         super(menuWindowTitle) ;
@@ -60,7 +64,7 @@ public class ViewMenu extends JFrame {
 
         panelMenu.add(northContainer, BorderLayout.NORTH) ;
 
-        // Add contact list
+        // Add connected users contact list
         listModel = new DefaultListModel<>() ;
         contactListUI = new JList<>(listModel) ;
 
@@ -79,11 +83,41 @@ public class ViewMenu extends JFrame {
         });
 
         // Add scrollpane in case there are many contacts connected
-        JScrollPane scrollPane = new JScrollPane(contactListUI) ;
+        JScrollPane connectedScroll = new JScrollPane(contactListUI) ;
         // Set width to 200px
-        scrollPane.setPreferredSize(new Dimension(200, 0)) ;
-        scrollPane.setBorder(BorderFactory.createTitledBorder("Classmates connected")) ;
-        panelMenu.add(scrollPane, BorderLayout.WEST) ;
+        // scrollPane.setPreferredSize(new Dimension(200, 0)) ;
+        connectedScroll.setBorder(BorderFactory.createTitledBorder("Connected classmates")) ;
+
+        // Add disconnected users contact list
+        disconnectedModel = new DefaultListModel<>() ;
+        disconnectedListUI = new JList<>(listModel) ;
+
+        // Custom Renderer to display only pseudo and make them grey
+        disconnectedListUI.setCellRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
+                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                if (value instanceof Contact) {
+                    setText(((Contact) value).getNickname()); // Display pseudo only
+                    setForeground(Color.GRAY) ;
+                    // Possibility to add profile pic below
+                }
+                return this;
+            }
+        });
+
+        // Add scrollpane in case there are many contacts connected
+        JScrollPane disconnectedScroll = new JScrollPane(disconnectedListUI) ;
+        // Set width to 200px
+        // scrollPane.setPreferredSize(new Dimension(200, 0)) ;
+        disconnectedScroll.setBorder(BorderFactory.createTitledBorder("Disconnected classmates")) ;
+
+        // Split lists
+        JSplitPane splitPane = new JSplitPane(JSplitPane.VERTICAL_SPLIT, connectedScroll, disconnectedScroll) ;
+        splitPane.setDividerLocation(150) ;
+        splitPane.setPreferredSize(new Dimension(200, 0)) ;
+
+        panelMenu.add(splitPane, BorderLayout.WEST) ;
 
         // Make window visible
         this.setVisible(true) ;
@@ -108,7 +142,7 @@ public class ViewMenu extends JFrame {
         this.newNicknameField.setText("") ;
     }
 
-    // Methods to manipulate contact list from controller
+    // Methods to manipulate connected users contact list from controller
 
     public void addContactToList(Contact contact) {
         if (!listModel.contains(contact)) {
@@ -128,5 +162,21 @@ public class ViewMenu extends JFrame {
     // Method to add mouse listener (Controller)
     public void addContactListListener(MouseAdapter listener) {
         contactListUI.addMouseListener(listener);
+    }
+
+    // Methods to manipulate disconnected users contact list
+
+    public void addDisconnectedContact(Contact contact) {
+        if (!disconnectedModel.contains(contact)) {
+            disconnectedModel.addElement(contact) ;
+        }
+    }
+
+    public void removeDisconnectedContact(Contact contact) {
+        disconnectedModel.removeElement(contact) ;
+    }
+
+    public void addDisconnectedListListener(MouseAdapter listener) {
+        disconnectedListUI.addMouseListener(listener) ;
     }
 }
