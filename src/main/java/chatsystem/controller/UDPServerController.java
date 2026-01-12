@@ -36,7 +36,7 @@ public class UDPServerController implements UDPServer.Observer {
                 case 2:
                     String newPseudo = message.getPayload() ;
                     System.out.println("[UDP-Server-Controller-Observer] changing nickname in contact list") ;
-                    contactList.changeNickname(message.getContent(), message.getSenderAddress()) ;
+                    contactList.changeNickname(newPseudo, message.getSenderAddress()) ;
 
                     break ;
 
@@ -80,7 +80,7 @@ public class UDPServerController implements UDPServer.Observer {
                 System.out.println("[UDP SERVER CONTROLLER] removing contact from contact list") ;
                 break ;
             case 2: // change nickname -> update contact list by changing nickname
-                contactList.changeNickname(message.getContent(), message.getSenderAddress()) ;
+                contactList.changeNickname(message.getPayload(), message.getSenderAddress()) ;
                 System.out.println("[UDP SERVER CONTROLLER] changing nickname in contact list") ;
                 break ;
             case 3: // nickname -> add to contact list
