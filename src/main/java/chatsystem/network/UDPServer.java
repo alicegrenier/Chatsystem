@@ -41,14 +41,14 @@ public class UDPServer extends Thread {
      * @throws SocketException if the socket cannot be created or bound to the port
      */
     public UDPServer(int port) throws SocketException {
-        try {
+        /*try {*/
             // InetAddress bindInterface = findInterface() ;
             // socket = new DatagramSocket(port, bindInterface);
             socket = new DatagramSocket(port);
             System.out.println("[UDP-Server] server intialized on port " + port);
-        } catch (Exception e) {
+       /* } catch (Exception e) {
             System.out.println("[UDP-Server] Could not find any interface");
-        }
+        }*/
     }
 
     /**
@@ -134,6 +134,12 @@ public class UDPServer extends Thread {
      */
     public void setRunning(boolean state) {
         this.running = state ;
+        System.out.println("[UDP-Server] closing server...");
+        if(this.socket != null && !this.socket.isClosed()) {
+            this.socket.close() ;
+            System.out.println("[UDP-Server] closing socket...");
+        }
+
     }
 }
 

@@ -70,7 +70,7 @@ public class BroadcastWorker extends SwingWorker<ResultValidation, Void> {
 
         // détermination du résultat final
         if (contactList.hasNickname(nicknameToSend)) {
-            server.setRunning(false) ;
+            //server.setRunning(false) ;
             result = new ResultValidation(1) ;
             System.out.println("[BROADCAST WORKER] Setting result to 1, pseudo unavailable, shutting down UDP server") ;
         } else {
@@ -78,6 +78,10 @@ public class BroadcastWorker extends SwingWorker<ResultValidation, Void> {
             System.out.println("[BROADCAST WORKER] Setting result to 2, pseudo available");
         }
 
+        if(server != null) {
+            server.setRunning(false) ;
+            System.out.println("[BROADCAST WORKER] Closing UDP server") ;
+        }
         return result ;
     }
 
