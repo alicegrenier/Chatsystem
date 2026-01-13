@@ -63,7 +63,6 @@ public class UDPServerController implements UDPServer.Observer {
                         DatabaseManager.getInstance().upsertContact(message.getContact());
 
                         System.out.println("[UDP] Contact sauvegardé en base : " + message.getContact().getNickname());
-                        break ;
 
                     } catch (Exception e) {
                         System.out.println("[UDP-Server-Controller-Observer] failed to reply " + e.getMessage());
@@ -77,7 +76,6 @@ public class UDPServerController implements UDPServer.Observer {
                     } catch (Exception e) {
                         System.out.println("[UDP-Server-Controller-Observer] failed to reply " + e.getMessage());
                     }
-
 
                     break;
 
