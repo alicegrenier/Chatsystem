@@ -42,12 +42,18 @@ public class ViewMenu extends JFrame {
 
         // Creating panel to organize components
         panelMenu = new JPanel(new BorderLayout()) ;
+        panelMenu.setBackground(Color.WHITE) ;
         this.add(panelMenu) ;
 
         // Add welcoming message
         welcomeLabel = new JLabel("Welcome " + nickname + " !", SwingConstants.CENTER) ;
         welcomeLabel.setFont(new Font("Serif", Font.BOLD, 24)) ;
         welcomeLabel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10)) ;
+        welcomeLabel.setOpaque(true);
+        welcomeLabel.setBackground(new Color(79, 70, 229));
+        welcomeLabel.setForeground(Color.WHITE);
+        welcomeLabel.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
+
         panelMenu.add(welcomeLabel, BorderLayout.EAST) ;
 
         // Pseudo changing area
@@ -72,13 +78,21 @@ public class ViewMenu extends JFrame {
         contactListUI.setCellRenderer(new DefaultListCellRenderer() {
             @Override
             public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
-                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+
+                JLabel label = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus) ;
+
                 if (value instanceof Contact) {
-                    Contact c = (Contact) value;
-                    setText(c.getNickname()); // Display pseudo only
-                    // Possibility to add profile pic below
+                    Contact c = (Contact) value ;
+                    // Display pseudo only
+                    label.setText(c.getNickname());
+                    // Add avatar
+                    label.setIcon(AvatarGenerator.createAvatar(c.getNickname(), 30)) ;
+                    label.setIconTextGap(15) ; // space between icon and text
+
+                    // Padding to space names and make list more reader-friendly
+                    label.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
                 }
-                return this;
+                return label;
             }
         });
 
@@ -94,11 +108,21 @@ public class ViewMenu extends JFrame {
         disconnectedListUI.setCellRenderer(new DefaultListCellRenderer() {
             @Override
             public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
-                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+
+                JLabel label = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus) ;
+
                 if (value instanceof Contact) {
-                    setText(((Contact) value).getNickname()); // Display pseudo only
-                    setForeground(Color.GRAY) ;
-                    // Possibility to add profile pic below
+                    Contact c = (Contact) value ;
+                    // Display pseudo only
+                    label.setText(((Contact) value).getNickname());
+                    label.setForeground(Color.GRAY) ;
+                    label.setEnabled(false) ;
+                    // Add avatar
+                    label.setIcon(AvatarGenerator.createAvatar(c.getNickname(), 30)) ;
+                    label.setIconTextGap(15) ; // space between icon and text
+
+                    // Padding to space names and make list more reader-friendly
+                    label.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
                 }
                 return this;
             }
