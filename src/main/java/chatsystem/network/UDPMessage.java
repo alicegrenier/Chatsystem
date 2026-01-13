@@ -11,7 +11,7 @@ import java.util.Objects;
  */
 public class UDPMessage {
 
-    public final String content ;
+    public String content ;
     public final String senderAddress ;
     private int messageType;
     // 0 -> default code
@@ -41,11 +41,12 @@ public class UDPMessage {
 
     public void analyzeMessageContent() {
         ContactList contacts = ContactList.getInstance() ;
-        if  (this.content.equals("#QUIT#")){
+        if  (this.content.startsWith("#QUIT#")){
             this.messageType = 1 ;
             System.out.println("[UDP-Message] message is quitting type (1)");
         } else if (this.content.startsWith("#CHANGE#")) {
             this.messageType = 2 ;
+            this.content = this.getPayload() ;
             System.out.println("[UDP-Message] message is nickname changing type (2)");
         } else {
             this.messageType = 3 ;
@@ -58,6 +59,8 @@ public class UDPMessage {
         if (this.messageType == 2 && this.content.startsWith("#CHANGE#")) {
             // Remove #CHANGE#
             return this.content.substring(8) ;
+        } else if (this.messageType == 1 && this.content.startsWith("#QUIT#")) {
+            return this.content.substring(6) ;
         }
         return this.content ;
     }
