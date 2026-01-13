@@ -41,7 +41,7 @@ public class UDPMessage {
 
     public void analyzeMessageContent() {
         ContactList contacts = ContactList.getInstance() ;
-        if  (this.content.equals("#QUIT#")){
+        if  (this.content.startsWith("#QUIT#")){
             this.messageType = 1 ;
             System.out.println("[UDP-Message] message is quitting type (1)");
         } else if (this.content.startsWith("#CHANGE#")) {
@@ -58,6 +58,9 @@ public class UDPMessage {
         if (this.messageType == 2 && this.content.startsWith("#CHANGE#")) {
             // Remove #CHANGE#
             return this.content.substring(8) ;
+        } else if (this.messageType == 1 && this.content.startsWith("#QUIT#")) {
+            return this.content.substring(6) ;
+
         }
         return this.content ;
     }
