@@ -89,6 +89,10 @@ public class ControllerMenu implements ContactList.Observer {
 
                     // Send de connection message to everybody
                     UDPClient.broadcastAll("#QUIT#", 1652) ;
+
+                    String myIp = InetAddress.getLocalHost().getHostAddress();
+                    DatabaseManager.getInstance().setContactOffline(myIp);
+
                 } catch (Exception exc) {
                     System.out.println("[CONTROLLER MENU] Error while closing chatsystem " + exc.getMessage()) ;
                 }
