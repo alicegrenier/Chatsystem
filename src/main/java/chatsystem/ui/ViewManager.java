@@ -13,6 +13,8 @@ import chatsystem.network.UDPServer;
 import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.HashMap;
+import java.util.Map;
 
 public class ViewManager {
 
@@ -23,6 +25,8 @@ public class ViewManager {
     public static UDPServer mainServer ;
 
     public static TCPServer tcpServer ;
+
+    public static Map<String, ViewChat> openViews = new HashMap<>() ;
 
     public static void launchViewConnection() {
         viewConnection = new ViewConnection() ;
@@ -73,7 +77,20 @@ public class ViewManager {
                         SwingUtilities.invokeLater(() -> {
                             // "Me" for the view
                             Contact me = new Contact(nickname, "") ;
-                            ViewChat view = new ViewChat(finalSender, me) ;
+                            ViewChat view ;
+
+                            // If a view already exists for this user (read-only mode)
+                            if (openViews.containsKey(finalSender.getIpAddress())) {
+                                view = openViews.get(finalSender.getIpAddress()) ;
+                                view.enableInput() ;
+                                view.displayMessage("System", "User reconnected", null) ;
+
+                                // If there is no view, create a new one
+                            } else {
+                                view = new ViewChat(finalSender, me) ;
+                                // Save the view in the map
+                                openViews.put(finalSender.getIpAddress(), view) ;
+                            }
 
                             // Link it with controller (server mode)
                             new ControllerChat(session, finalSender, view) ;

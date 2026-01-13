@@ -117,4 +117,19 @@ public class ViewChat extends JFrame {
         sendButton.setEnabled(false) ;
     }
 
+    // Quit read-only mode
+    public void enableInput() {
+        messageField.setEditable(true) ;
+        sendButton.setEnabled(true) ;
+
+        if (messageField.getText().equals("Your classmate is currently disconnected")) {
+            messageField.setText("") ;
+        }
+    }
+
+    // Unlink obsolete controller
+    public void removeSendListener(ActionListener listener) {
+        sendButton.removeActionListener(listener) ;
+    }
+
 }

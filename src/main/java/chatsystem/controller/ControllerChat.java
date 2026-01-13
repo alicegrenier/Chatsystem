@@ -6,6 +6,7 @@ import chatsystem.network.MessageListener;
 import chatsystem.network.MessagingSession;
 import chatsystem.network.TCPClient;
 import chatsystem.ui.ViewChat;
+import chatsystem.ui.ViewManager;
 import chatsystem.util.database.DatabaseManager;
 
 import javax.swing.*;
@@ -24,6 +25,7 @@ public class ControllerChat implements MessageListener, ActionListener, ContactL
     private Contact contact; // L'interlocuteur
     private ContactList contactList ;
     private String myIp ; // for database
+    private boolean isLocalClose = false ;
 
     /**
      * Constructeur CLIENT : On initie la connexion (Clic dans le menu)
@@ -168,8 +170,18 @@ public class ControllerChat implements MessageListener, ActionListener, ContactL
         this.view.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
+
+                // I am the one to close the window
+                isLocalClose = true ;
+
+                // Remove my view from active views list
+                ViewManager.openViews.remove(contact.getIpAddress()) ;
+
                 if (session != null) session.closeSession();
                 contactList.removeObserver(ControllerChat.this) ;
+
+                // Destroy my window
+                view.dispose() ;
             }
         });
     }
@@ -204,8 +216,20 @@ public class ControllerChat implements MessageListener, ActionListener, ContactL
     @Override
     public void onConnectionClosed() {
         SwingUtilities.invokeLater(() -> {
-            //JOptionPane.showMessageDialog(view, "Chat is over");
-            view.dispose();
+
+            // If I am not the one who closed the window -> read-only mode
+            if(!isLocalClose) {
+                view.displayMessage("System", "User disconnected", null);
+                // Switch to read-only mode
+                view.disableInput() ;
+                // Unlink controller from view
+                view.removeSendListener(this) ;
+
+                // Do not dispose, window remains ope,
+            } else {
+                // I closed the window
+                view.dispose();
+            }
         });
     }
 }

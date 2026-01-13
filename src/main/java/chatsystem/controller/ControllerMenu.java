@@ -120,7 +120,17 @@ public class ControllerMenu implements ContactList.Observer {
             Contact me = new Contact(this.nickname, myIp) ;
 
             // Create window
-            ViewChat chatWindow = new ViewChat(contact, me) ;
+            ViewChat chatWindow ;
+
+            // Check if a window already exists
+            if (ViewManager.openViews.containsKey(contact.getIpAddress())) {
+                chatWindow = ViewManager.openViews.get(contact.getIpAddress()) ;
+                chatWindow.setVisible(true) ;
+                if (!isReadOnly) chatWindow.enableInput();
+            } else {
+                chatWindow = new ViewChat(contact, me) ;
+                ViewManager.openViews.put(contact.getIpAddress(), chatWindow) ;
+            }
 
             // Create controller (launch TCP session with TCP client)
             new ControllerChat(contact, chatWindow, isReadOnly) ;
