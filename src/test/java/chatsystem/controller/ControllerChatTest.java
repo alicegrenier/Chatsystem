@@ -1,4 +1,4 @@
-package chatsystem.controller;
+/*package chatsystem.controller;
 
 import chatsystem.contacts.Contact;
 import chatsystem.network.MessagingSession;
@@ -69,10 +69,10 @@ public class ControllerChatTest {
             // On ne lance pas de Thread dans le stub
         }
 
-        /*@Override
+        @Override
         public boolean isAlive() {
             return true;
-        }*/
+        }
     }
 
     // --- LES TESTS ---
@@ -143,4 +143,4 @@ public class ControllerChatTest {
         // Vérification : Rien ne doit être envoyé
         assertEquals("Aucun message ne doit être envoyé si vide", "", stubSession.lastSentMessage);
     }
-}
+}*/

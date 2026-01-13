@@ -132,10 +132,10 @@ public class ContactListTest {
                 addedCalled[0] = true;
             }
 
-            /*@Override
+            @Override
             public void handleContactRemoved(Contact contact) {
                 removedCalled[0] = true;
-            }*/
+            }
 
             @Override
             public void handleNicknameChanged(Contact contact, String previousNickname) {
@@ -152,9 +152,8 @@ public class ContactListTest {
         contactList.changeNickname("Bob", "10.0.0.79");
         assertTrue("Observer should have been modified of the modified pseudonym", changedCalled[0]);
 
-        /*contactList.removeContact(c);
+        contactList.removeContact(c);
         assertTrue("Observer should have been notified of the deleted contact", removedCalled[0]);
-         */
     }
 }
 
