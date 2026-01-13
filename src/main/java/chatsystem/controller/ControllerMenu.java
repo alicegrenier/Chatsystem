@@ -7,6 +7,7 @@ import chatsystem.ui.ViewChat;
 import chatsystem.ui.ViewManager;
 import chatsystem.ui.ViewMenu;
 import chatsystem.util.database.DatabaseManager;
+import chatsystem.network.NetworkUtils ;
 
 import javax.swing.*;
 import java.awt.event.*;
@@ -90,7 +91,7 @@ public class ControllerMenu implements ContactList.Observer {
                     // Send de connection message to everybody
                     UDPClient.broadcastAll("#QUIT#", 1652) ;
 
-                    String myIp = InetAddress.getLocalHost().getHostAddress();
+                    String myIp = NetworkUtils.getMyLanIP();
                     DatabaseManager.getInstance().setContactOffline(myIp);
 
                 } catch (Exception exc) {
@@ -100,7 +101,7 @@ public class ControllerMenu implements ContactList.Observer {
         });
 
         try {
-            String myIp = InetAddress.getLocalHost().getHostAddress();
+            String myIp = NetworkUtils.getMyLanIP() ;
             Contact me = new Contact(nickname, myIp);
 
             // On s'assure qu'on est bien dans la BDD
