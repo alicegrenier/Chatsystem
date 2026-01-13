@@ -3,6 +3,7 @@ package chatsystem.controller;
 import chatsystem.contacts.Contact;
 import chatsystem.contacts.ContactList;
 import chatsystem.contacts.NicknameAlreadyExists;
+import chatsystem.network.NetworkUtils;
 import chatsystem.network.UDPClient;
 import chatsystem.network.UDPMessage;
 import chatsystem.network.UDPServer;
@@ -22,69 +23,71 @@ public class UDPServerController implements UDPServer.Observer {
 
     public void handleUDPMessage(UDPMessage message) {
         try {
-            String myIp = InetAddress.getLocalHost().getHostAddress();
+            // CORRECTION ICI : Utiliser NetworkUtils pour avoir la vraie IP LAN
+            String myIp = NetworkUtils.getMyLanIP();
+
+            // On ignore nos propres messages (Broadcast envoyé par nous-mêmes)
             if (message.getSenderAddress().equals(myIp)) {
                 return ;
             }
 
-            System.out.println("[UDP-Server-Controller-Observer] Receievd UDP type " + message.getMessageType() + " from " + message.getSenderAddress());
+            System.out.println("[UDP-Server] Received type " + message.getMessageType() + " from " + message.getSenderAddress());
 
             switch (message.getMessageType()) {
                 case 1: // QUIT
-
                     String ipToRemove = message.getSenderAddress() ;
                     Contact contactToRemove = contactList.getContactByIp(ipToRemove) ;
 
                     if (contactToRemove != null) {
                         contactList.removeContact(contactToRemove);
-                        System.out.println("[UDP-Server-Controller-Observer] removing contact from contact list");
-                        //Mise à jour de la Base de Données (Marquer comme offline)
+                        System.out.println("[UDP-Server] removing contact");
                         DatabaseManager.getInstance().setContactOffline(message.getSenderAddress());
-                    } else {
-                        System.out.println("[UDP-Server-Controller-Observer] received QUIT from unknown IP " + ipToRemove);
                     }
                     break;
 
                 case 2: // CHANGE
                     String newPseudo = message.getPayload() ;
-                    System.out.println("[UDP-Server-Controller-Observer] changing nickname in contact list") ;
                     contactList.changeNickname(newPseudo, message.getSenderAddress()) ;
 
-                    // On recrée l'objet contact à jour pour le passer à la DB
-                    Contact updatedContact = new Contact(message.getContent(), message.getSenderAddress());
+                    Contact updatedContact = new Contact(newPseudo, message.getSenderAddress());
                     DatabaseManager.getInstance().upsertContact(updatedContact);
                     break;
 
-                case 3:
+                case 3: // NEW CONTACT (Hello)
+                    // 1. Sauvegarde en Base de Données (On le fait en premier pour être sûr)
                     try {
-                        contactList.addContact(message.getContact());
-                        System.out.println("[UDP-Server-Controller-Observer] adding contact to contact list");
-
                         DatabaseManager.getInstance().upsertContact(message.getContact());
-
                         System.out.println("[UDP] Contact sauvegardé en base : " + message.getContact().getNickname());
-
                     } catch (Exception e) {
-                        System.out.println("[UDP-Server-Controller-Observer] failed to reply " + e.getMessage());
-                        // Answer to sender
-
-                    } try {
-                        InetAddress target = InetAddress.getByName(message.getSenderAddress()) ;
-                        UDPClient.send(target, myNickname, 1652);
-                        System.out.println("[UDP-Server-Controller-Observer] sent existence reply to " + target) ;
-
-                    } catch (Exception e) {
-                        System.out.println("[UDP-Server-Controller-Observer] failed to reply " + e.getMessage());
+                        System.out.println("[UDP] Erreur sauvegarde DB : " + e.getMessage());
                     }
 
-                    break;
+                    // 2. Ajout à la liste en mémoire (Affichage GUI)
+                    try {
+                        contactList.addContact(message.getContact());
+                        System.out.println("[UDP-Server] adding contact to list");
+                    } catch (NicknameAlreadyExists e) {
+                        System.out.println("[UDP-Server] Nickname exists implies contact updated or duplicate ignored: " + e.getMessage());
+                    } catch (Exception e) {
+                        System.out.println("[UDP-Server] Error adding to list: " + e.getMessage());
+                    }
+
+                    // 3. Réponse (J'existe aussi !)
+                    try {
+                        InetAddress target = InetAddress.getByName(message.getSenderAddress()) ;
+                        UDPClient.send(target, myNickname, 1652);
+                        System.out.println("[UDP-Server] sent existence reply to " + target) ;
+                    } catch (Exception e) {
+                        System.out.println("[UDP-Server] failed to reply " + e.getMessage());
+                    }
+                    break; // Break à la fin !
 
                 default:
-                    System.out.println("[UDP-Server-Controller-Observer] unknown message type ignored");
+                    System.out.println("[UDP-Server] unknown message type ignored");
                     break ;
             }
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            System.out.println("[UDP-Server] Global error: " + e.getMessage());
         }
     }
 
