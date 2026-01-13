@@ -3,6 +3,7 @@ package chatsystem.controller;
 import chatsystem.contacts.Contact;
 import chatsystem.contacts.ContactList;
 import chatsystem.contacts.NicknameAlreadyExists;
+import chatsystem.network.NetworkUtils;
 import chatsystem.network.UDPClient;
 import chatsystem.network.UDPMessage;
 import chatsystem.network.UDPServer;
@@ -22,7 +23,7 @@ public class UDPServerController implements UDPServer.Observer {
 
     public void handleUDPMessage(UDPMessage message) {
         try {
-            String myIp = InetAddress.getLocalHost().getHostAddress();
+            String myIp = NetworkUtils.getMyLanIP();
             if (message.getSenderAddress().equals(myIp)) {
                 return ;
             }
