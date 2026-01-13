@@ -21,7 +21,7 @@ public class ViewChat extends JFrame {
 
     private JTextArea historyArea ;
 
-    private JTextField messageField ;
+    private JTextArea messageField ;
 
     private JScrollPane scrollPane ;
 
@@ -56,14 +56,19 @@ public class ViewChat extends JFrame {
         // Create panel to organize message writing area
         bottomPanel = new JPanel(new BorderLayout()) ;
         // Field to write message
-        messageField = new JTextField() ;
+        messageField = new JTextArea(3, 1) ;
         messageField.setFont(new Font("SansSerif", Font.PLAIN, 14)) ;
+        // Activate return to line
+        messageField.setLineWrap(true) ;
+        messageField.setWrapStyleWord(true) ; // cuts between words
+        // Scroll pane for text writing
+        JScrollPane inputScroll = new JScrollPane(messageField) ;
         // Send button
         sendButton = new JButton("send") ;
 
-        bottomPanel.add(messageField, BorderLayout.CENTER) ;
+        bottomPanel.add(inputScroll, BorderLayout.CENTER) ;
         bottomPanel.add(sendButton, BorderLayout.EAST) ;
-        this.add(bottomPanel) ;
+        this.add(bottomPanel, BorderLayout.SOUTH) ;
 
         this.setVisible(true) ;
         messageField.requestFocusInWindow() ;
@@ -103,7 +108,6 @@ public class ViewChat extends JFrame {
     // Link controller to send button and "entry"
     public void addSendListener(ActionListener listener) {
         sendButton.addActionListener(listener);
-        messageField.addActionListener(listener);
     }
 
     // Read-only mode
