@@ -6,190 +6,203 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
+import java.awt.image.BufferedImage;
+import java.net.URL;
+import javax.imageio.ImageIO;
 
 public class ViewMenu extends JFrame {
 
-    private String nickname ;
+    private String nickname;
+    private JTextField newNicknameField;
+    private JButton changeNicknameButton;
+    private JLabel welcomeLabel;
 
-    private static String menuWindowTitle = "ChatSystem menu";
-
-    private JPanel panelMenu ;
-    private JPanel topPanel ;
-    private JPanel northContainer ;
-
-    private JLabel welcomeLabel ;
-
-    private JTextField newNicknameField ;
-
-    private JButton changeNicknameButton ;
-
-    // Contact list components for connected users
-    private JList<Contact> contactListUI ;
-    private DefaultListModel<Contact> listModel ;
-
-    // Contact list components for disconnected users
-    private JList<Contact> disconnectedListUI ;
-    private DefaultListModel<Contact> disconnectedModel ;
+    // Listes
+    private JList<Contact> contactListUI;
+    private DefaultListModel<Contact> listModel;
+    private JList<Contact> disconnectedListUI;
+    private DefaultListModel<Contact> disconnectedModel;
 
     public ViewMenu(String nickname) {
-        super(menuWindowTitle) ;
-        this.nickname = nickname ;
+        super("ChatSystem Menu");
+        this.nickname = nickname;
 
-        // Create and set up the window.
-        this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE) ;
-        this.setSize(400, 300) ;
-        this.setLocationRelativeTo(null) ;
+        this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        this.setSize(500, 600); // Format portrait plus adapté à une liste
+        this.setLocationRelativeTo(null);
 
-        // Creating panel to organize components
-        panelMenu = new JPanel(new BorderLayout()) ;
-        this.add(panelMenu) ;
+        // --- 1. IMAGE DE FOND ---
+        BufferedImage img = null;
+        try {
+            URL url = new URL("https://i.pinimg.com/1200x/5e/e7/09/5ee709c895ccef30d9582c6120e78ece.jpg");
+            img = ImageIO.read(url);
+        } catch (Exception e) {
+            System.err.println("Error menu image : " + e.getMessage());
+        }
+        final BufferedImage bgImage = img;
 
-        // Add welcoming message
-        welcomeLabel = new JLabel("Welcome " + nickname + " !", SwingConstants.CENTER) ;
-        welcomeLabel.setFont(new Font("Serif", Font.BOLD, 24)) ;
-        welcomeLabel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10)) ;
-        panelMenu.add(welcomeLabel, BorderLayout.EAST) ;
+        // Panneau principal qui dessine l'image
+        JPanel backgroundPanel = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                if (bgImage != null) {
+                    // On utilise cover pour remplir sans déformer si possible, ou simple étirement
+                    g.drawImage(bgImage, 0, 0, getWidth(), getHeight(), this);
+                } else {
+                    g.setColor(new Color(245, 222, 179)); // Couleur sable par défaut
+                    g.fillRect(0, 0, getWidth(), getHeight());
+                }
+            }
+        };
+        backgroundPanel.setLayout(new GridBagLayout()); // Pour centrer la carte
 
-        // Pseudo changing area
-        topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT)) ;
-        topPanel.add(new JLabel("New nickname")) ;
-        newNicknameField = new JTextField(10) ;
-        topPanel.add(newNicknameField) ;
-        changeNicknameButton = new JButton("Change") ;
-        topPanel.add(changeNicknameButton) ;
-        // Add this panel to NORTH area
-        northContainer = new JPanel(new GridLayout(2, 1)) ;
-        northContainer.add(welcomeLabel) ;
-        northContainer.add(topPanel) ;
+        // --- 2. LA CARTE CENTRALE (Semi-transparente) ---
+        JPanel cardPanel = new JPanel(new BorderLayout());
+        cardPanel.setBackground(new Color(255, 255, 255, 220)); // Blanc à 85% d'opacité
+        cardPanel.setPreferredSize(new Dimension(400, 500));
+        cardPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-        panelMenu.add(northContainer, BorderLayout.NORTH) ;
+        // --- HEADER (Welcome + Change Nickname) ---
+        JPanel headerPanel = new JPanel(new GridLayout(2, 1, 0, 10));
+        headerPanel.setOpaque(false);
 
-        // Add connected users contact list
-        listModel = new DefaultListModel<>() ;
-        contactListUI = new JList<>(listModel) ;
+        welcomeLabel = new JLabel("Hello " + nickname + " !", SwingConstants.CENTER);
+        welcomeLabel.setFont(new Font("Segoe UI", Font.BOLD, 22));
+        welcomeLabel.setForeground(new Color(139, 69, 19)); // Marron vintage
 
-        // Custom Renderer to display only pseudo
-        contactListUI.setCellRenderer(new DefaultListCellRenderer() {
+        JPanel changePanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        changePanel.setOpaque(false);
+        newNicknameField = new JTextField(10);
+        changeNicknameButton = new JButton("Change");
+        styleButton(changeNicknameButton); // Méthode utilitaire définie plus bas
+
+        changePanel.add(newNicknameField);
+        changePanel.add(changeNicknameButton);
+
+        headerPanel.add(welcomeLabel);
+        headerPanel.add(changePanel);
+
+        cardPanel.add(headerPanel, BorderLayout.NORTH);
+
+        // --- LISTES DE CONTACTS ---
+        listModel = new DefaultListModel<>();
+        contactListUI = createStyledList(listModel, true); // True = Connectés
+
+        disconnectedModel = new DefaultListModel<>();
+        disconnectedListUI = createStyledList(disconnectedModel, false); // False = Déconnectés
+
+        // ScrollPanes transparents
+        JScrollPane scrollConnected = new JScrollPane(contactListUI);
+        styleScrollPane(scrollConnected, "Connected classmates");
+
+        JScrollPane scrollDisconnected = new JScrollPane(disconnectedListUI);
+        styleScrollPane(scrollDisconnected, "Disconnected classmates");
+
+        // SplitPane transparent
+        JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, scrollConnected, scrollDisconnected);
+        splitPane.setOpaque(false);
+        splitPane.setBorder(null);
+        splitPane.setDividerSize(5);
+        splitPane.setResizeWeight(0.5);
+
+        // Hack pour rendre le divider transparent
+        splitPane.setBackground(new Color(0,0,0,0));
+
+        cardPanel.add(splitPane, BorderLayout.CENTER);
+
+        backgroundPanel.add(cardPanel);
+        this.setContentPane(backgroundPanel);
+        this.setVisible(true);
+    }
+
+    // --- HELPER : Création de liste stylisée ---
+    private JList<Contact> createStyledList(DefaultListModel<Contact> model, boolean isOnline) {
+        JList<Contact> list = new JList<>(model);
+        list.setOpaque(false); // Transparent pour voir le fond de la carte
+        list.setBackground(new Color(0,0,0,0));
+
+        list.setCellRenderer(new DefaultListCellRenderer() {
             @Override
             public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
-                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                JLabel label = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                label.setOpaque(isSelected); // Seul l'élément sélectionné a un fond
+                if (isSelected) {
+                    label.setBackground(new Color(255, 228, 196)); // Bisque (Orange pâle vintage)
+                    label.setForeground(Color.BLACK);
+                }
+
                 if (value instanceof Contact) {
                     Contact c = (Contact) value;
-                    setText(c.getNickname()); // Display pseudo only
-                    // Possibility to add profile pic below
+                    label.setText(c.getNickname());
+                    // Avatar
+                    label.setIcon(AvatarGenerator.createAvatar(c.getNickname(), 30));
+                    label.setIconTextGap(15);
+                    label.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
+
+                    if (!isOnline) {
+                        label.setForeground(Color.GRAY);
+                    }
                 }
-                return this;
+                return label;
             }
         });
-
-        // Add scrollpane in case there are many contacts connected
-        JScrollPane connectedScroll = new JScrollPane(contactListUI) ;
-        connectedScroll.setBorder(BorderFactory.createTitledBorder("Connected classmates")) ;
-
-        // Add disconnected users contact list
-        disconnectedModel = new DefaultListModel<>() ;
-        disconnectedListUI = new JList<>(disconnectedModel) ;
-
-        // Custom Renderer to display only pseudo and make them grey
-        disconnectedListUI.setCellRenderer(new DefaultListCellRenderer() {
-            @Override
-            public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
-                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
-                if (value instanceof Contact) {
-                    setText(((Contact) value).getNickname()); // Display pseudo only
-                    setForeground(Color.GRAY) ;
-                    // Possibility to add profile pic below
-                }
-                return this;
-            }
-        });
-
-        // Add scrollpane in case there are many contacts connected
-        JScrollPane disconnectedScroll = new JScrollPane(disconnectedListUI) ;
-        disconnectedScroll.setBorder(BorderFactory.createTitledBorder("Disconnected classmates")) ;
-
-        connectedScroll.setMinimumSize(new Dimension(150, 100)) ;
-        disconnectedScroll.setMinimumSize(new Dimension(150, 100)) ;
-
-        // Split lists
-        JSplitPane splitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, connectedScroll, disconnectedScroll) ;
-        splitPane.setResizeWeight(0.5);
-        splitPane.setPreferredSize(new Dimension(400, 100)) ;
-
-        panelMenu.add(splitPane, BorderLayout.CENTER) ;
-
-        // Make window visible
-        this.setVisible(true) ;
-
-        splitPane.setDividerLocation(150) ;
+        return list;
     }
 
-    // Getters for controller
-    public String getNewNicknameText() {
-        return newNicknameField.getText() ;
+    private void styleScrollPane(JScrollPane scroll, String title) {
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
+        scroll.setBorder(BorderFactory.createTitledBorder(
+                BorderFactory.createLineBorder(new Color(205, 133, 63)), // Bordure marron clair
+                title,
+                0, 0,
+                new Font("Segoe UI", Font.BOLD, 12),
+                new Color(139, 69, 19)
+        ));
     }
 
-    public JList<Contact> getContactListUI() {
-        return this.contactListUI ;
-    }
-    public void addChangeNicknameListener(ActionListener listener) {
-        changeNicknameButton.addActionListener(listener) ;
-        newNicknameField.addActionListener(listener);
-    }
-
-    // Update welcome label locally
-    public void updateWelcomeMessage(String newNickname) {
-        this.nickname = newNickname ;
-        this.welcomeLabel.setText("Welcome " + newNickname + " !") ;
-        this.newNicknameField.setText("") ;
+    private void styleButton(JButton btn) {
+        btn.setBackground(new Color(210, 105, 30)); // Chocolat
+        btn.setForeground(Color.WHITE);
+        btn.setFocusPainted(false);
+        btn.setBorderPainted(false);
+        btn.setFont(new Font("Segoe UI", Font.BOLD, 12));
     }
 
-    // Methods to manipulate connected users contact list from controller
-
-    public void addContactToList(Contact contact) {
-        if (!listModel.contains(contact)) {
-            listModel.addElement(contact);
-        }
+    // --- GETTERS & METHODES CONTROLLEUR (Inchangés) ---
+    public String getNewNicknameText() { return newNicknameField.getText(); }
+    public JList<Contact> getContactListUI() { return contactListUI; }
+    public void addChangeNicknameListener(ActionListener l) {
+        changeNicknameButton.addActionListener(l);
+        newNicknameField.addActionListener(l);
     }
-
-    public void removeContactFromList(Contact contact) {
-        listModel.removeElement(contact);
+    public void updateWelcomeMessage(String n) {
+        this.nickname = n;
+        this.welcomeLabel.setText("Hello " + n + " !");
+        this.newNicknameField.setText("");
     }
+    public void addContactToList(Contact c) { if (!listModel.contains(c)) listModel.addElement(c); }
 
-    // Method to empty the list
-    public void clearList() {
-        listModel.clear();
-    }
+    public void removeContactFromList(Contact c) { listModel.removeElement(c); }
 
-    // Method to add mouse listener (Controller)
-    public void addContactListListener(MouseAdapter listener) {
-        contactListUI.addMouseListener(listener);
-    }
+    public void clearList() { listModel.clear(); }
 
-    // Methods to manipulate disconnected users contact list
+    public void addContactListListener(MouseAdapter l) { contactListUI.addMouseListener(l); }
 
-    public void addDisconnectedContact(Contact contact) {
-        if (!disconnectedModel.contains(contact)) {
-            disconnectedModel.addElement(contact) ;
-        }
-    }
+    public void addDisconnectedContact(Contact c) { if (!disconnectedModel.contains(c)) disconnectedModel.addElement(c); }
 
-    public void removeDisconnectedContact(Contact contact) {
-        disconnectedModel.removeElement(contact) ;
-    }
+    public void removeDisconnectedContact(Contact c) { disconnectedModel.removeElement(c); }
 
-    public void removeDisconnectedContactByIp(String ipAddress) {
-        for (int i = 0 ; i < disconnectedModel.getSize() ; i++) {
-            Contact c = disconnectedModel.get(i) ;
-            if (c.getIpAddress().equals(ipAddress)) {
-                disconnectedModel.remove(i) ;
-                return ;
+    public void removeDisconnectedContactByIp(String ip) {
+        for (int i = 0; i < disconnectedModel.getSize(); i++) {
+            if (disconnectedModel.get(i).getIpAddress().equals(ip)) {
+                disconnectedModel.remove(i);
+                return;
             }
         }
     }
-
-    public void addDisconnectedListListener(MouseAdapter listener) {
-        disconnectedListUI.addMouseListener(listener) ;
-    }
-
+    public void addDisconnectedListListener(MouseAdapter l) { disconnectedListUI.addMouseListener(l); }
 }
+
+
