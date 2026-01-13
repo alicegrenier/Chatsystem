@@ -207,4 +207,26 @@ public class DatabaseManager {
         }
         return null;
     }
+
+    /**
+     * Marque un contact comme déconnecté dans la base de données.
+     * @param ipAddress L'adresse IP du contact qui vient de se déconnecter.
+     */
+    public void setContactOffline(String ipAddress) {
+        String sql = "UPDATE Contact SET connected = 0 WHERE id = ?";
+
+        try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
+            pstmt.setString(1, ipAddress);
+            int rowsAffected = pstmt.executeUpdate();
+
+            if (rowsAffected > 0) {
+                // System.out.println("[DB] Contact " + ipAddress + " set to OFFLINE.");
+            } else {
+                // System.out.println("[DB] Contact " + ipAddress + " not found in DB.");
+            }
+
+        } catch (SQLException e) {
+            System.err.println("[DB] Error setting contact offline: " + e.getMessage());
+        }
+    }
 }

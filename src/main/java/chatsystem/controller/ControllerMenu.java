@@ -6,6 +6,7 @@ import chatsystem.network.UDPClient;
 import chatsystem.ui.ViewChat;
 import chatsystem.ui.ViewManager;
 import chatsystem.ui.ViewMenu;
+import chatsystem.util.database.DatabaseManager;
 
 import javax.swing.*;
 import java.awt.event.*;
@@ -93,6 +94,17 @@ public class ControllerMenu implements ContactList.Observer {
                 }
             }
         });
+
+        try {
+            String myIp = InetAddress.getLocalHost().getHostAddress();
+            Contact me = new Contact(nickname, myIp);
+
+            // On s'assure qu'on est bien dans la BDD
+            DatabaseManager.getInstance().upsertContact(me);
+
+        } catch (Exception e) {
+            System.err.println("Impossible de récupérer mon IP : " + e.getMessage());
+        }
     }
 
     private void performNicknameChange(String newPseudo) {
