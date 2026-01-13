@@ -9,6 +9,7 @@ public class Main {
 
     public static void main(String[] args) {
         try {
+            com.formdev.flatlaf.FlatLightLaf.setup() ;
             launchViewConnection() ;
 
         } catch (Exception e) {
