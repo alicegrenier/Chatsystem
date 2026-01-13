@@ -7,6 +7,10 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * DatabaseManager is responsible for handling the database.
+ * It creates the database and tables if they don't already exist.
+ */
 public class DatabaseManager {
 
     // Instance unique (Singleton)
@@ -57,7 +61,7 @@ public class DatabaseManager {
     }
 
     /**
-     * Crée la structure de la base de données si elle est vide
+     * Creates the structure of the database if it is empty
      */
     private void createTablesIfNotExist() throws SQLException {
         // Table Contact : Stocke les utilisateurs connus
