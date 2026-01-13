@@ -30,7 +30,8 @@ public class UDPServerController implements UDPServer.Observer {
             System.out.println("[UDP-Server-Controller-Observer] Receievd UDP type " + message.getMessageType() + " from " + message.getSenderAddress());
 
             switch (message.getMessageType()) {
-                case 1:
+                case 1: // QUIT
+
                     String ipToRemove = message.getSenderAddress() ;
                     Contact contactToRemove = contactList.getContactByIp(ipToRemove) ;
 
@@ -44,7 +45,7 @@ public class UDPServerController implements UDPServer.Observer {
                     }
                     break;
 
-                case 2:
+                case 2: // CHANGE
                     String newPseudo = message.getPayload() ;
                     System.out.println("[UDP-Server-Controller-Observer] changing nickname in contact list") ;
                     contactList.changeNickname(newPseudo, message.getSenderAddress()) ;
@@ -63,15 +64,16 @@ public class UDPServerController implements UDPServer.Observer {
 
                         System.out.println("[UDP] Contact sauvegardé en base : " + message.getContact().getNickname());
                         break ;
-                    } catch (NicknameAlreadyExists e) {
-                        System.out.println("[UDP-Server-Controller-Observer] nickname already in the list : " + e.getMessage());
+
                     } catch (Exception e) {
                         System.out.println("[UDP-Server-Controller-Observer] failed to reply " + e.getMessage());
                         // Answer to sender
+
                     } try {
-                    InetAddress target = InetAddress.getByName(message.getSenderAddress()) ;
-                    UDPClient.send(target, myNickname, 1652);
-                    System.out.println("[UDP-Server-Controller-Observer] sent existence reply to " + target) ;
+                        InetAddress target = InetAddress.getByName(message.getSenderAddress()) ;
+                        UDPClient.send(target, myNickname, 1652);
+                        System.out.println("[UDP-Server-Controller-Observer] sent existence reply to " + target) ;
+
                     } catch (Exception e) {
                         System.out.println("[UDP-Server-Controller-Observer] failed to reply " + e.getMessage());
                     }
@@ -81,6 +83,7 @@ public class UDPServerController implements UDPServer.Observer {
 
                 default:
                     System.out.println("[UDP-Server-Controller-Observer] unknown message type ignored");
+                    break ;
             }
         } catch (Exception e) {
             System.out.println(e.getMessage());

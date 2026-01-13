@@ -1,6 +1,7 @@
 package chatsystem.contacts;
 
 import java.util.* ;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * ContactList
@@ -16,7 +17,7 @@ public final class ContactList {
     private static ContactList instance ;
 
     /** Internal list storing Contact objects */
-    private ArrayList<Contact> contactList ;
+    private CopyOnWriteArrayList<Contact> contactList ;
 
 
     public interface Observer {
@@ -40,7 +41,7 @@ public final class ContactList {
      * Initializes an empty contact list.
      */
     private ContactList() {
-        this.contactList = new ArrayList<Contact>() ;
+        this.contactList = new CopyOnWriteArrayList<>() ;
     }
 
     /**
@@ -65,34 +66,59 @@ public final class ContactList {
         return new ArrayList<>(this.contactList) ;
     }
 
-    public synchronized void addContact(Contact contact) throws NicknameAlreadyExists {
-        if (hasNickname(contact.getNickname())) {
-            throw new NicknameAlreadyExists(contact.getNickname());
-        } else if (hasIPAddress(contact.getIpAddress()) && !hasNickname(contact.getNickname())) {
-            changeNickname(contact.getNickname(), contact.getIpAddress());
-        } else if (hasIPAddress(contact.getIpAddress()) && hasNickname(contact.getNickname())) {
-            throw new NicknameAlreadyExists(contact.getNickname());
+
+    public synchronized void addContact(Contact newContact) throws NicknameAlreadyExists {
+        Contact existing = getContactByIp(newContact.getIpAddress());
+        if (existing != null) {
+            String oldNick = existing.getNickname();
+            existing.setNickname(newContact.getNickname());
+            existing.setOnline(true);
+
+            for (Observer obs : observers) {
+                obs.handleNewContact(existing);
+            }
         } else {
-            this.contactList.add(contact) ;
-            for (Observer obs : this.observers) {
-                obs.handleNewContact(contact);
+            if (hasNickname(newContact.getNickname())) {
+                throw new NicknameAlreadyExists(newContact.getNickname());
+            }
+
+            newContact.setOnline(true);
+            this.contactList.add(newContact);
+
+            for (Observer obs : observers) {
+                obs.handleNewContact(newContact);
             }
         }
-
     }
+
+
 
     public synchronized void removeContact(Contact contact) {
+        Contact existing = getContactByIp(contact.getIpAddress());
 
-        this.contactList.remove(contact) ;
+        if (existing != null) {
+            existing.setOnline(false);
 
-        for(Observer obs : this.observers) {
-            obs.handleContactRemoved(contact) ;
+            for (Observer obs : observers) {
+                obs.handleContactRemoved(existing);
+            }
         }
     }
+
+
+    // Méthode pour charger la DB au démarrage sans déclencher d'alerte
+    public synchronized void loadFromDB(Contact c) {
+        if (getContactByIp(c.getIpAddress()) == null) {
+            c.setOnline(false);
+            this.contactList.add(c);
+        }
+    }
+
+
 
     public synchronized boolean hasNickname(String nickname) {
         for (Contact contact : this.contactList) {
-            if (contact.getNickname().equals(nickname)){
+            if (contact.isOnline() && contact.getNickname().equals(nickname)){
                 return true;
             }
         }

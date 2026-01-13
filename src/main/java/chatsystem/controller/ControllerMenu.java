@@ -12,6 +12,7 @@ import chatsystem.network.NetworkUtils ;
 import javax.swing.*;
 import java.awt.event.*;
 import java.net.InetAddress;
+import java.util.List;
 
 public class ControllerMenu implements ContactList.Observer {
 
@@ -27,9 +28,20 @@ public class ControllerMenu implements ContactList.Observer {
         // Subscribe to model changes (ContactList)
         this.model.addObserver(this);
 
+        // --- CHARGEMENT INITIAL ---
+        // 1. Charger les contacts de la BDD dans le modèle (en offline)
+        List<Contact> dbContacts = DatabaseManager.getInstance().getAllKnownContacts();
+        for (Contact c : dbContacts) {
+            model.loadFromDB(c);
+        }
+
         // Initialize view with already existing contacts
         for (Contact contact : model.getContactList()) {
-            view.addContactToList(contact);
+            if (contact.isOnline()) {
+                viewMenu.addContactToList(contact);
+            } else {
+                viewMenu.addDisconnectedContact(contact);
+            }
         }
 
         // Add mouse listener to observer list
@@ -64,23 +76,19 @@ public class ControllerMenu implements ContactList.Observer {
             }
         });
 
-        this.viewMenu.addChangeNicknameListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent actionEvent) {
-                String newPseudo = viewMenu.getNewNicknameText().trim() ;
-                // Basic check
-                if(newPseudo.isEmpty() || newPseudo.equals(nickname)) {
-                    return ;
-                }
-
-                // Local check
-                if(model.hasNickname(newPseudo)) {
-                    JOptionPane.showMessageDialog(viewMenu, "Nickname " + newPseudo + " is already taken", "Error", JOptionPane.ERROR_MESSAGE) ;
+        // Change Nickname
+        this.viewMenu.addChangeNicknameListener(e -> {
+            String newPseudo = viewMenu.getNewNicknameText().trim();
+            if (!newPseudo.isEmpty() && !newPseudo.equals(this.nickname)) {
+                if (model.hasNickname(newPseudo)) {
+                    JOptionPane.showMessageDialog(viewMenu, "Nickname taken");
                 } else {
-                    performNicknameChange(newPseudo) ;
+                    performNicknameChange(newPseudo);
                 }
             }
         });
+
+
 
         this.viewMenu.addWindowListener(new WindowAdapter() {
             @Override
@@ -114,20 +122,19 @@ public class ControllerMenu implements ContactList.Observer {
 
     private void performNicknameChange(String newPseudo) {
         try {
-            // Notify network (broadcast)
-            UDPClient.broadcastAll("#CHANGE#" + newPseudo, 1652) ;
-
-            // Local update
-            System.out.println("[CONTROLLER MENU] Changing local nickname to " + newPseudo) ;
-            this.nickname = newPseudo ;
-            viewMenu.updateWelcomeMessage(newPseudo) ;
+            UDPClient.broadcastAll("#CHANGE#" + newPseudo, 1652);
+            this.nickname = newPseudo;
+            viewMenu.updateWelcomeMessage(newPseudo);
+            Contact me = new Contact(newPseudo, InetAddress.getLocalHost().getHostAddress());
+            DatabaseManager.getInstance().upsertContact(me);
         } catch (Exception e) {
-            System.out.println("[CONTROLLER MENU] Could not perform nickname change " + e.getMessage()) ;
-            JOptionPane.showMessageDialog(viewMenu, "Error while trying to change nickname") ;
+            JOptionPane.showMessageDialog(viewMenu, "Error changing nickname");
         }
     }
 
-    // Method called when user double-clicks on contact
+
+
+        // Method called when user double-clicks on contact
     private void openChatSession(Contact contact, boolean isReadOnly) {
         try {
             System.out.println("[CONTROLLER MENU] Opening chat with " + contact.getNickname()) ;
@@ -161,36 +168,30 @@ public class ControllerMenu implements ContactList.Observer {
 
     /* --- Implement ContactList.Observer --- */
 
-    // à compléter
     @Override
     public void handleNewContact(Contact contact) {
-        // Use invokelater for thread safety, as Swing is not thread safe and handleNewContact comes from thread UDP
         SwingUtilities.invokeLater(() -> {
-            // If someone reconnects, they are removed from the disconnected users list
-            viewMenu.removeDisconnectedContactByIp(contact.getIpAddress()); ;
-            // And added to the connected users list
-            viewMenu.addContactToList(contact);
+            viewMenu.removeDisconnectedContactByIp(contact.getIpAddress()); // On l'ajoute aux connectés (la méthode gère les doublons)
+            viewMenu.addContactToList(contact); // On rafraichit la liste pour être sûr (si changement de pseudo)
+            viewMenu.getContactListUI().repaint();
         });
     }
-
-    // à compléter
-    @Override
-    public void handleNicknameChanged(Contact contact, String previousNickname) {
-        SwingUtilities.invokeLater(() -> {
-            // Repaint list to update name
-            // viewMenu.repaint() ;
-            viewMenu.getContactListUI().updateUI() ;
-        });
-    }
-
 
     @Override
     public void handleContactRemoved(Contact contact) {
         SwingUtilities.invokeLater(() -> {
             viewMenu.removeContactFromList(contact);
-            viewMenu.addDisconnectedContact(contact) ;
+            viewMenu.addDisconnectedContact(contact);
         });
     }
+
+    @Override public void handleNicknameChanged(Contact contact, String previousNickname) {
+        SwingUtilities.invokeLater(() -> {
+            viewMenu.getContactListUI().repaint();
+            viewMenu.repaint();
+        });
+    }
+
 
 
 }

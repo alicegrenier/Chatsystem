@@ -13,10 +13,13 @@ public class Contact {
     /** unique identifier for the contact (IP address) */
     private String ipAddress ;
 
+    private boolean isOnline ;
+
 
     public Contact(String initNickname, String initIpaddress) {
         this.nickname = initNickname ;
         this.ipAddress = cleanIp(initIpaddress) ;
+        this.isOnline = true ;
     }
 
     public String getNickname() {
@@ -38,6 +41,14 @@ public class Contact {
         this.ipAddress = cleanIp(ipAddress) ;
     }
 
+    public boolean isOnline() {
+        return this.isOnline ;
+    }
+
+    public void setOnline(boolean online) {
+        this.isOnline = online ;
+    }
+
 
     public String toString() {
         return "Nickname : " + this.nickname + " , IP address : " + this.ipAddress ;
@@ -53,18 +64,14 @@ public class Contact {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) {
-            return false  ;
-        } else {
-            Contact contact = (Contact) o;
-            return this.nickname.equals(contact.nickname) && this.ipAddress.equals(contact.ipAddress) ;
-        }
+        if (o == null || getClass() != o.getClass()) return false  ;
+        Contact contact = (Contact) o;
+        return ipAddress.equals(contact.ipAddress) ;
+
     }
 
     @Override
     public int hashCode() {
-        int result = this.nickname.hashCode();
-        result = 56 * result + this.ipAddress.hashCode();
-        return result;
+        return ipAddress.hashCode() ;
     }
 }
