@@ -73,7 +73,7 @@ public class ViewManager {
                         SwingUtilities.invokeLater(() -> {
                             // "Me" for the view
                             Contact me = new Contact(nickname, "") ;
-                            ViewChat view = new ViewChat(me, finalSender) ;
+                            ViewChat view = new ViewChat(finalSender, me) ;
 
                             // Link it with controller (server mode)
                             new ControllerChat(session, finalSender, view) ;

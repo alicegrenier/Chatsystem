@@ -204,7 +204,7 @@ public class ControllerChat implements MessageListener, ActionListener, ContactL
     @Override
     public void onConnectionClosed() {
         SwingUtilities.invokeLater(() -> {
-            JOptionPane.showMessageDialog(view, "Chat is over");
+            //JOptionPane.showMessageDialog(view, "Chat is over");
             view.dispose();
         });
     }
