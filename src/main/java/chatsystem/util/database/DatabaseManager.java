@@ -39,10 +39,10 @@ public class DatabaseManager {
 
             System.out.println("[DB] Connecting to database at: " + url);
 
-            // 2. Établir la connexion
+            // Establishing connexion
             connection = DriverManager.getConnection(url);
 
-            // 3. Créer les tables si elles n'existent pas (Premier lancement)
+            // Create tables if they don't exist i.e. on first launch of the app
             createTablesIfNotExist();
 
         } catch (SQLException e) {
