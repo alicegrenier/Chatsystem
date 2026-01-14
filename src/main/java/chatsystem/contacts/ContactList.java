@@ -1,29 +1,30 @@
 package chatsystem.contacts;
 
 import chatsystem.util.database.DatabaseManager;
-
 import java.util.* ;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * ContactList
- * Represents a list of all known contacts on the network.
- * This class is implemented as a thread-safe Singleton, meaning there is only one
- * shared instance of ContactList across the entire application.
- * Thread-safety is ensured by synchronizing all access methods
- * (both getters and setters) to prevent concurrent modification issues.
+ * Manages the list of all known contacts on the network.
+ * <p>
+ * This class implements the Singleton pattern to ensure a single shared instance.
+ * It also implements the Observer pattern to notify the user interface or logic components of changes.
+ * Thread-safety is achieved via synchronized methods and concurrent collections.
  */
 public final class ContactList {
 
-    /** The single instance of ContactList */
+    /** The single instance of the class (Singleton). */
     private static ContactList instance ;
 
+    /** Reference to the database manager for persistence. */
     private DatabaseManager db = DatabaseManager.getInstance() ;
 
-    /** Internal list storing Contact objects */
+    /** Thread-safe list storing Contact objects. */
     private CopyOnWriteArrayList<Contact> contactList ;
 
-
+    /**
+     * Interface for observers listening to changes in the contact list.
+     */
     public interface Observer {
         void handleNewContact(Contact contact);
         void handleContactRemoved(Contact contact);
