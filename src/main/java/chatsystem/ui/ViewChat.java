@@ -56,12 +56,12 @@ public class ViewChat extends JFrame {
         // --- 2. ZONE DE MESSAGES (Transparente) ---
         chatPanel = new JPanel();
         chatPanel.setLayout(new BoxLayout(chatPanel, BoxLayout.Y_AXIS));
-        chatPanel.setOpaque(false); // IMPORTANT : Laisse voir le fond fleuri
+        chatPanel.setOpaque(false);
 
         scrollPane = new JScrollPane(chatPanel);
         scrollPane.setBorder(null);
-        scrollPane.setOpaque(false); // IMPORTANT
-        scrollPane.getViewport().setOpaque(false); // IMPORTANT
+        scrollPane.setOpaque(false);
+        scrollPane.getViewport().setOpaque(false);
         scrollPane.getVerticalScrollBar().setUnitIncrement(16);
 
         this.add(scrollPane, BorderLayout.CENTER);
