@@ -96,7 +96,7 @@ public class ControllerChat implements MessageListener, ActionListener, ContactL
             view.disableInput();
             setupWindowClosing(); // Permet de fermer la fenêtre proprement
         } else {
-            // Tentative de reconnexion (cas rare ici, mais géré)
+            // Tentative de reconnexion
             this.view.addSendListener(this);
             try {
                 TCPClient client = new TCPClient();
@@ -217,7 +217,7 @@ public class ControllerChat implements MessageListener, ActionListener, ContactL
         SwingUtilities.invokeLater(() -> {
             // Si ce n'est pas moi qui ai fermé (donc c'est l'autre qui a fermé ou quitté)
             if (!isLocalClose) {
-                JOptionPane.showMessageDialog(view, "Chat session ended by " + contact.getNickname());
+                // JOptionPane.showMessageDialog(view, "Chat session ended by " + contact.getNickname());
                 // ON FERME AUTOMATIQUEMENT LA FENÊTRE
                 closeChatProperly();
             }
