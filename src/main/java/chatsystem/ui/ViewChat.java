@@ -30,7 +30,7 @@ public class ViewChat extends JFrame {
         // --- 1. IMAGE DE FOND ---
         BufferedImage img = null;
         try {
-            URL url = new URL("https://img.freepik.com/vecteurs-premium/motif-floral-vintage-tendance-dans-style-annees-70-fleurs-marguerite-groovy-couleurs-vives_651519-311.jpg");
+            URL url = new URL("https://cdn.pixabay.com/photo/2020/11/03/07/02/flowers-5708870_1280.png");
             img = ImageIO.read(url);
         } catch (Exception e) {
             System.err.println("Error chat image : " + e.getMessage());
