@@ -50,7 +50,7 @@ public class ViewMenu extends JFrame {
                     // On utilise cover pour remplir sans déformer si possible, ou simple étirement
                     g.drawImage(bgImage, 0, 0, getWidth(), getHeight(), this);
                 } else {
-                    g.setColor(new Color(245, 222, 179)); // Couleur sable par défaut
+                    g.setColor(new Color(250, 240, 230));
                     g.fillRect(0, 0, getWidth(), getHeight());
                 }
             }
@@ -59,7 +59,7 @@ public class ViewMenu extends JFrame {
 
         // --- 2. LA CARTE CENTRALE (Semi-transparente) ---
         JPanel cardPanel = new JPanel(new BorderLayout());
-        cardPanel.setBackground(new Color(255, 255, 255, 220)); // Blanc à 85% d'opacité
+        cardPanel.setBackground(new Color(255, 255, 255, 230));
         cardPanel.setPreferredSize(new Dimension(400, 500));
         cardPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
@@ -69,7 +69,7 @@ public class ViewMenu extends JFrame {
 
         welcomeLabel = new JLabel("Hello " + nickname + " !", SwingConstants.CENTER);
         welcomeLabel.setFont(new Font("Segoe UI", Font.BOLD, 22));
-        welcomeLabel.setForeground(new Color(139, 69, 19)); // Marron vintage
+        welcomeLabel.setForeground(new Color(70, 70, 70));
 
         JPanel changePanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         changePanel.setOpaque(false);
@@ -128,7 +128,7 @@ public class ViewMenu extends JFrame {
                 JLabel label = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
                 label.setOpaque(isSelected); // Seul l'élément sélectionné a un fond
                 if (isSelected) {
-                    label.setBackground(new Color(255, 228, 196)); // Bisque (Orange pâle vintage)
+                    label.setBackground(new Color(255, 240, 245)); // Bisque (Orange pâle vintage)
                     label.setForeground(Color.BLACK);
                 }
 
@@ -153,17 +153,16 @@ public class ViewMenu extends JFrame {
     private void styleScrollPane(JScrollPane scroll, String title) {
         scroll.setOpaque(false);
         scroll.getViewport().setOpaque(false);
-        scroll.setBorder(BorderFactory.createTitledBorder(
-                BorderFactory.createLineBorder(new Color(205, 133, 63)), // Bordure marron clair
-                title,
-                0, 0,
-                new Font("Segoe UI", Font.BOLD, 12),
-                new Color(139, 69, 19)
-        ));
+        Color borderColor = new Color(190, 190, 210);
+        Color titleColor = new Color(160, 82, 110);
+
+        scroll.setBorder(BorderFactory.createTitledBorder( BorderFactory.createLineBorder(borderColor),
+                title, 0, 0, new Font("Segoe UI", Font.BOLD, 12), titleColor ));
     }
 
-    private void styleButton(JButton btn) {
-        btn.setBackground(new Color(210, 105, 30)); // Chocolat
+
+        private void styleButton(JButton btn) {
+        btn.setBackground(new Color(214, 122, 145)); // Chocolat
         btn.setForeground(Color.WHITE);
         btn.setFocusPainted(false);
         btn.setBorderPainted(false);
