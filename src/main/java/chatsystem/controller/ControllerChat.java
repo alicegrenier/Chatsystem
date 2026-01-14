@@ -4,6 +4,7 @@ import chatsystem.contacts.Contact;
 import chatsystem.contacts.ContactList;
 import chatsystem.network.MessageListener;
 import chatsystem.network.MessagingSession;
+import chatsystem.network.NetworkUtils;
 import chatsystem.network.TCPClient;
 import chatsystem.ui.ViewChat;
 import chatsystem.ui.ViewManager;
@@ -112,7 +113,7 @@ public class ControllerChat implements MessageListener, ActionListener, ContactL
 
     private void initMyIp() {
         try {
-            this.myIp = InetAddress.getLocalHost().getHostAddress();
+            this.myIp = NetworkUtils.getMyLanIP();
         } catch (Exception e) {
             System.out.println("[CONTROLLER CHAT] Error while initializing ip " + e.getMessage());
         }
