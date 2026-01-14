@@ -9,27 +9,28 @@ import java.util.List;
 
 /**
  * DatabaseManager is responsible for handling the database.
- * It creates the database and tables if they don't already exist.
+ * It creates the database and tables if they don't already exist when starting the app.
+ * DatabaseManager is implemented as a Singleton to avoid concurrent accesses.
  */
 public class DatabaseManager {
 
-    // Instance unique (Singleton)
+    // Unique instance (singleton)
     private static DatabaseManager instance;
 
-    // Connexion SQL
+    // SQL Connexion
     private Connection connection;
 
-    // Chemin vers la base de données.
-    // Le dossier "data" sera créé à la racine du projet (au niveau du pom.xml ou src)
+    // Path to the database
+    // "data" directory will be created at the root of project
     private final String dbPath = "data/chatsystem.db";
     private final String url = "jdbc:sqlite:" + dbPath;
 
     /**
-     * Constructeur privé : Initialise la connexion et la structure
+     * Private constructor : Initializes connexion and structure
      */
     private DatabaseManager() {
         try {
-            // 1. Assurer que le dossier "data" existe
+            // Assure that "data" directory exists
             File dbFile = new File(dbPath);
             if (dbFile.getParentFile() != null && !dbFile.getParentFile().exists()) {
                 boolean created = dbFile.getParentFile().mkdirs();

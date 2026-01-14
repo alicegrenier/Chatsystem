@@ -125,7 +125,7 @@ public class ControllerMenu implements ContactList.Observer {
             UDPClient.broadcastAll("#CHANGE#" + newPseudo, 1652);
             this.nickname = newPseudo;
             viewMenu.updateWelcomeMessage(newPseudo);
-            Contact me = new Contact(newPseudo, InetAddress.getLocalHost().getHostAddress());
+            Contact me = new Contact(newPseudo, NetworkUtils.getMyLanIP());
             DatabaseManager.getInstance().upsertContact(me);
         } catch (Exception e) {
             JOptionPane.showMessageDialog(viewMenu, "Error changing nickname");
