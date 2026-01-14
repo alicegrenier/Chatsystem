@@ -145,7 +145,7 @@ public class DatabaseManager {
                 if (senderName == null) senderName = senderIp; // Fallback sur IP
 
                 // On ajoute un tableau de String au lieu d'une simple String formatée
-                history.add(new String[]{senderName, msg, time});
+                history.add(new String[]{senderIp, msg, time});
             }
         } catch (SQLException e) {
             System.err.println("[DB] Error retrieving history: " + e.getMessage());
