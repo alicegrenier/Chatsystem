@@ -28,13 +28,13 @@ public class ViewMenu extends JFrame {
         this.nickname = nickname;
 
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        this.setSize(500, 600); // Format portrait plus adapté à une liste
+        this.setSize(700, 700);
         this.setLocationRelativeTo(null);
 
         // --- 1. IMAGE DE FOND ---
         BufferedImage img = null;
         try {
-            URL url = new URL("https://i.pinimg.com/1200x/5e/e7/09/5ee709c895ccef30d9582c6120e78ece.jpg");
+            URL url = new URL("https://cdn.pixabay.com/photo/2023/08/12/03/03/flowers-8184659_1280.png");
             img = ImageIO.read(url);
         } catch (Exception e) {
             System.err.println("Error menu image : " + e.getMessage());

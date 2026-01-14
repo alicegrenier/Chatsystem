@@ -4,7 +4,6 @@ import chatsystem.contacts.Contact;
 import chatsystem.contacts.ContactList;
 import chatsystem.network.MessageListener;
 import chatsystem.network.MessagingSession;
-import chatsystem.network.NetworkUtils;
 import chatsystem.network.TCPClient;
 import chatsystem.ui.ViewChat;
 import chatsystem.ui.ViewManager;
@@ -24,9 +23,9 @@ public class ControllerChat implements MessageListener, ActionListener, ContactL
     private ViewChat view;
     private MessagingSession session;
     private Contact contact; // L'interlocuteur
-    private ContactList contactList ;
-    private String myIp ; // for database
-    private boolean isLocalClose = false ;
+    private ContactList contactList;
+    private String myIp; // for database
+    private boolean isLocalClose = false;
 
     /**
      * Constructeur CLIENT : On initie la connexion (Clic dans le menu)
@@ -34,24 +33,25 @@ public class ControllerChat implements MessageListener, ActionListener, ContactL
     public ControllerChat(Contact contact, ViewChat view) {
         this.contact = contact;
         this.view = view;
-        this.contactList = ContactList.getInstance() ;
-        this.contactList.addObserver(this) ;
+        this.contactList = ContactList.getInstance();
+        this.contactList.addObserver(this);
 
-        initMyIp() ;
-        loadHistory() ;
+        initMyIp();
+        loadHistory();
 
-        this.view.addSendListener(this) ;
+        this.view.addSendListener(this);
 
         try {
-            // On utilise votre TCPClient pour se connecter
             TCPClient client = new TCPClient();
-            // On se connecte au port 1652 (le même que celui du serveur)
+            // On se connecte au port 1652
             this.session = client.connect(contact.getIpAddress(), 1652, this);
 
             setupWindowClosing();
 
         } catch (IOException e) {
             JOptionPane.showMessageDialog(view, "Impossible de se connecter à " + contact.getNickname());
+            // Si connexion impossible, on ferme tout de suite
+            ViewManager.openViews.remove(contact.getIpAddress());
             view.dispose();
         }
     }
@@ -62,19 +62,18 @@ public class ControllerChat implements MessageListener, ActionListener, ContactL
     public ControllerChat(MessagingSession session, Contact contact, ViewChat view) {
         this.contact = contact;
         this.view = view;
-        this.contactList = ContactList.getInstance() ;
-        this.contactList.addObserver(this) ;
+        this.contactList = ContactList.getInstance();
+        this.contactList.addObserver(this);
         this.session = session;
 
-        initMyIp() ;
-        loadHistory() ;
+        initMyIp();
+        loadHistory();
 
-        this.view.addSendListener(this) ;
+        this.view.addSendListener(this);
 
-        // On s'enregistre comme listener sur la session existante créée par TCPServer
+        // On s'enregistre comme listener sur la session
         this.session.setListener(this);
 
-        // Si le thread de la session n'est pas lancé, on le lance
         if (!this.session.isAlive()) {
             this.session.start();
         }
@@ -82,26 +81,26 @@ public class ControllerChat implements MessageListener, ActionListener, ContactL
         setupWindowClosing();
     }
 
-    // New constructor for offline mode
+    // Constructeur Mode Read-Only (Offline)
     public ControllerChat(Contact contact, ViewChat view, boolean isReadOnly) {
         this.contact = contact;
         this.view = view;
-        this.contactList = ContactList.getInstance() ;
-        this.contactList.addObserver(this) ;
+        this.contactList = ContactList.getInstance();
+        this.contactList.addObserver(this);
 
         initMyIp();
         loadHistory();
 
-        if(isReadOnly) {
+        if (isReadOnly) {
+            // Mode Archive : Pas de réseau, juste l'historique
             view.disableInput();
-            setupWindowClosing();
-
+            setupWindowClosing(); // Permet de fermer la fenêtre proprement
         } else {
+            // Tentative de reconnexion
             this.view.addSendListener(this);
-
             try {
                 TCPClient client = new TCPClient();
-                this.session = client.connect(contact.getIpAddress(), 1652, this) ;
+                this.session = client.connect(contact.getIpAddress(), 1652, this);
                 setupWindowClosing();
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(view, "User offline, switching to history mode");
@@ -111,33 +110,29 @@ public class ControllerChat implements MessageListener, ActionListener, ContactL
         }
     }
 
-    // Retrieve local IP for database
     private void initMyIp() {
         try {
-            this.myIp = NetworkUtils.getMyLanIP();
+            this.myIp = InetAddress.getLocalHost().getHostAddress();
         } catch (Exception e) {
-            System.out.println("[CONTROLLER CHAT] Error while initializing ip " + e.getMessage()) ;
+            System.out.println("[CONTROLLER CHAT] Error while initializing ip " + e.getMessage());
         }
     }
 
-    // Method to load message history
     private void loadHistory() {
         SwingUtilities.invokeLater(() -> {
-            // Retrieve raw messages from DB
-            List<String[]> history = DatabaseManager.getInstance().getHistory(myIp, contact.getIpAddress()) ;
-
+            List<String[]> history = DatabaseManager.getInstance().getHistory(myIp, contact.getIpAddress());
             for (String[] msgData : history) {
-                String senderIp = msgData[0] ;
-                String content = msgData[1] ;
-                String date = msgData[2] ;
+                String senderIp = msgData[0];
+                String content = msgData[1];
+                String date = msgData[2];
 
-                String senderName ;
+                String senderName;
                 if (senderIp.equals(myIp)) {
-                    senderName = "Me" ;
+                    senderName = "Me";
                 } else {
-                    senderName = contact.getNickname() ;
+                    senderName = contact.getNickname();
                 }
-                view.displayMessage(senderName, content, date) ;
+                view.displayMessage(senderName, content, date);
             }
         });
     }
@@ -146,7 +141,7 @@ public class ControllerChat implements MessageListener, ActionListener, ContactL
     public void handleNicknameChanged(Contact contact, String previousNickname) {
         if (contact.getIpAddress().equals(this.contact.getIpAddress())) {
             SwingUtilities.invokeLater(() -> {
-                view.setChatTitle("Chat with " + contact.getNickname()) ;
+                view.setChatTitle("Chat with " + contact.getNickname());
                 view.displayMessage("System", previousNickname + " changed their name to " + contact.getNickname(), null);
             });
         }
@@ -157,80 +152,76 @@ public class ControllerChat implements MessageListener, ActionListener, ContactL
 
     @Override
     public void handleContactRemoved(Contact contact) {
+        // Optionnel : Si l'utilisateur quitte l'appli violemment sans fermer le TCP proprement,
+        // UDP le détectera. On ferme la fenêtre ici aussi.
         if (contact.getIpAddress().equals(this.contact.getIpAddress())) {
             SwingUtilities.invokeLater(() -> {
-                view.displayMessage("System", "Your friend left the chat", null);
-                view.disableInput();
-                if (session != null) session.closeSession();
+                if (!isLocalClose) {
+                    JOptionPane.showMessageDialog(view, "User disconnected (Offline).");
+                    closeChatProperly();
+                }
             });
         }
     }
 
-    // Gérer la fermeture propre de la session quand on ferme la fenêtre
+    // Gestion de la fermeture par la croix (Local)
     private void setupWindowClosing() {
         this.view.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
-
-                // I am the one to close the window
-                isLocalClose = true ;
-
-                // Remove my view from active views list
-                ViewManager.openViews.remove(contact.getIpAddress()) ;
-
-                if (session != null) session.closeSession();
-                contactList.removeObserver(ControllerChat.this) ;
-
-                // Destroy my window
-                view.dispose() ;
+                isLocalClose = true;
+                closeChatProperly();
             }
         });
     }
 
-    // --- Action : L'utilisateur clique sur "Send" ---
+    // Méthode centrale de nettoyage
+    private void closeChatProperly() {
+        // 1. Retirer de la liste des vues actives pour permettre la réouverture
+        ViewManager.openViews.remove(contact.getIpAddress());
+
+        // 2. Arrêter d'observer les contacts
+        contactList.removeObserver(this);
+
+        // 3. Couper la session réseau
+        if (session != null) session.closeSession();
+
+        // 4. Détruire la fenêtre
+        view.dispose();
+    }
+
     @Override
     public void actionPerformed(ActionEvent e) {
         String content = view.getMessageText();
         if (!content.trim().isEmpty()) {
-            // Envoyer le message sur le réseau
-            session.sendMessage(content);
-            // L'afficher localement (Moi)
+            if (session != null) {
+                session.sendMessage(content);
+            }
             view.displayMessage("Me", content, null);
-            // Save in DB
-            DatabaseManager.getInstance().insertMessage(myIp, contact.getIpAddress(), content) ;
-            // Vider le champ
+            DatabaseManager.getInstance().insertMessage(myIp, contact.getIpAddress(), content);
             view.clearMessageField();
         }
     }
 
-    // --- Réseau : Un message est reçu (TCP) ---
     @Override
     public void onMessageReceived(String message) {
-        // Save in DB, here sender is distant contact
-        DatabaseManager.getInstance().insertMessage(contact.getIpAddress(), myIp, message) ;
-        // Swing n'est pas thread-safe, il faut utiliser invokeLater pour toucher à l'UI
+        DatabaseManager.getInstance().insertMessage(contact.getIpAddress(), myIp, message);
         SwingUtilities.invokeLater(() -> {
-            view.displayMessage(contact.getNickname(), message, null) ;
+            view.displayMessage(contact.getNickname(), message, null);
         });
     }
 
+    // --- C'est ici que la modification demandée opère ---
     @Override
     public void onConnectionClosed() {
         SwingUtilities.invokeLater(() -> {
-
-            // If I am not the one who closed the window -> read-only mode
-            if(!isLocalClose) {
-                view.displayMessage("System", "User disconnected", null);
-                // Switch to read-only mode
-                view.disableInput() ;
-                // Unlink controller from view
-                view.removeSendListener(this) ;
-
-                // Do not dispose, window remains ope,
-            } else {
-                // I closed the window
-                view.dispose();
+            // Si ce n'est pas moi qui ai fermé (donc c'est l'autre qui a fermé ou quitté)
+            if (!isLocalClose) {
+                // JOptionPane.showMessageDialog(view, "Chat session ended by " + contact.getNickname());
+                // ON FERME AUTOMATIQUEMENT LA FENÊTRE
+                closeChatProperly();
             }
         });
     }
 }
+
