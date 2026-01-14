@@ -1,5 +1,7 @@
 package chatsystem.contacts;
 
+import chatsystem.util.database.DatabaseManager;
+
 import java.util.* ;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -15,6 +17,8 @@ public final class ContactList {
 
     /** The single instance of ContactList */
     private static ContactList instance ;
+
+    private DatabaseManager db = DatabaseManager.getInstance() ;
 
     /** Internal list storing Contact objects */
     private CopyOnWriteArrayList<Contact> contactList ;
@@ -89,6 +93,7 @@ public final class ContactList {
                 obs.handleNewContact(newContact);
             }
         }
+        db.upsertContact(newContact);
     }
 
 

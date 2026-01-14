@@ -105,7 +105,7 @@ public class DatabaseManager {
             pstmt.setString(2, receiverIp);
             pstmt.setString(3, content);
             pstmt.executeUpdate();
-            // System.out.println("[DB] Message saved."); // Décommentez pour debug
+            //System.out.println("[DB] Message saved."); // Décommentez pour debug
         } catch (SQLException e) {
             System.err.println("[DB] Error saving message: " + e.getMessage());
         }
