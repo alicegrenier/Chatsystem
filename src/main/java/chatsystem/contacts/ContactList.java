@@ -123,7 +123,8 @@ public final class ContactList {
 
     public synchronized boolean hasNickname(String nickname) {
         for (Contact contact : this.contactList) {
-            if (contact.isOnline() && contact.getNickname().equals(nickname)){
+            if (contact.isOnline() &&
+                    contact.getNickname().equals(nickname)){
                 return true;
             }
         }
