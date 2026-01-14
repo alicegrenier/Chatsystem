@@ -13,7 +13,7 @@ import java.net.InetAddress;
 
 public class UDPServerController implements UDPServer.Observer {
 
-    private final String myNickname ;
+    private String myNickname ;
     private ContactList contactList ;
 
     public UDPServerController(String myNickname, ContactList contactList) {
@@ -133,6 +133,11 @@ public class UDPServerController implements UDPServer.Observer {
                 System.out.println("[UDP SERVER CONTROLLER] Unknow message type") ;
 
         }
+    }
+
+    public void setMyNickname(String newNickname) {
+        this.myNickname = newNickname ;
+        System.out.println("[UDP-Server-Controller] Identity updated to " + newNickname) ;
     }
 
 }

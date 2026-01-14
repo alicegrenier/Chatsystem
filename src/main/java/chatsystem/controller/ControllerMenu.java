@@ -28,10 +28,15 @@ public class ControllerMenu implements ContactList.Observer {
         // Subscribe to model changes (ContactList)
         this.model.addObserver(this);
 
+        String myIp = NetworkUtils.getMyLanIP() ;
+
         // --- CHARGEMENT INITIAL ---
         // 1. Charger les contacts de la BDD dans le modèle (en offline)
         List<Contact> dbContacts = DatabaseManager.getInstance().getAllKnownContacts();
         for (Contact c : dbContacts) {
+            if(c.getIpAddress().equals(myIp)) {
+                continue ;
+            }
             model.loadFromDB(c);
         }
 
@@ -109,7 +114,7 @@ public class ControllerMenu implements ContactList.Observer {
         });
 
         try {
-            String myIp = NetworkUtils.getMyLanIP() ;
+            // String myIp = NetworkUtils.getMyLanIP() ;
             Contact me = new Contact(nickname, myIp);
 
             // On s'assure qu'on est bien dans la BDD
@@ -127,6 +132,10 @@ public class ControllerMenu implements ContactList.Observer {
             viewMenu.updateWelcomeMessage(newPseudo);
             Contact me = new Contact(newPseudo, NetworkUtils.getMyLanIP());
             DatabaseManager.getInstance().upsertContact(me);
+
+            if(ViewManager.udpController != null) {
+                ViewManager.udpController.setMyNickname(newPseudo) ;
+            }
         } catch (Exception e) {
             JOptionPane.showMessageDialog(viewMenu, "Error changing nickname");
         }

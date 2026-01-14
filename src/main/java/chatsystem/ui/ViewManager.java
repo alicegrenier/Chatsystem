@@ -28,6 +28,8 @@ public class ViewManager {
 
     public static Map<String, ViewChat> openViews = new HashMap<>() ;
 
+    public static UDPServerController udpController ;
+
     public static void launchViewConnection() {
         viewConnection = new ViewConnection() ;
         ControllerView actionListener = new ControllerView(viewConnection) ;
@@ -51,8 +53,8 @@ public class ViewManager {
 
             // Start UDP server
             mainServer = new UDPServer(1652) ;
-            UDPServerController mainController = new UDPServerController(nickname, contactList) ;
-            mainServer.addObserver(mainController);
+            udpController = new UDPServerController(nickname, contactList) ;
+            mainServer.addObserver(udpController);
             mainServer.start() ;
             System.out.println("[VIEW MANAGER] Main UDP Server started");
 
