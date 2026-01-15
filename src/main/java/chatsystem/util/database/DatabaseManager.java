@@ -1,16 +1,18 @@
 package chatsystem.util.database;
 
 import chatsystem.contacts.Contact;
-
 import java.io.File;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * DatabaseManager is responsible for handling the database.
- * It creates the database and tables if they don't already exist when starting the app.
- * DatabaseManager is implemented as a Singleton to avoid concurrent accesses.
+ * Manages the SQLite database for persistent storage of known contacts and chat history.
+ * <p>
+ * This class implements the Singleton pattern to ensure a single database connection
+ * is shared across the application. It handles table creation, data insertion,
+ * and history retrieval.
+ * </p>
  */
 public class DatabaseManager {
 

@@ -4,39 +4,39 @@ import java.io.IOException ;
 import java.net.Socket;
 
 /**
- * TCPClient class is responsible for initiating connexions with other users.
- * It creates a session if the connexion succeded and gives the lead to the session.
+ * Handles the initiation of outgoing TCP connections to other users.
+ * <p>
+ * This class is responsible for establishing the connection and
+ * creating and starting a {@link MessagingSession} to handle the communication.
+ * </p>
  */
-
 public class TCPClient {
 
     /**
-     * Tries to establish a TCP connexion with a distant user.
-     *
-     * @param ipAddress Distant user IP address
-     * @param port      The port on which the distant user is listening
-     *                  (must match the port on which the TCPServer is listening)
-     * @param listener  The interface that will be notified when receiving messages on this connexion
-     * @return The active MessagingSession created from the TCP connexion
-     * @throws IOException If connexion fails (unfound host, connexion refused...)
+     * Attempts to establish a TCP connection with a remote user.
+     * <p>
+     * If successful, this method initializes a {@link MessagingSession}, registers it
+     * with the local {@link TCPServer} for management, and starts the session thread.
+     * </p>
+     * @param ipAddress The IP address of the remote user.
+     * @param port      The port number the remote user is listening on (must match the port on which the TCPServer is listening).
+     * @param listener  The listener to handle events (message received, connection closed) for this session.
+     * @return The active {@link MessagingSession} created from the connection.
+     * @throws IOException If the connection fails (e.g., host unreachable, connection refused).
      */
     public MessagingSession connect(String ipAddress, int port, MessageListener listener) throws IOException {
 
-        System.out.println("Trying to connect to " + ipAddress + ":" + port + "...");
-
-        // Socket creation, provokes a 3-way TCP handshake
+        // Establish the socket connection (triggers the TCP 3-way handshake).
         Socket socket = new Socket(ipAddress, port);
-        System.out.println("Connexion succeded !");
 
-        //Create a new MessagingSession from the socket (a new thread to handling receiving and sending messages)
+        // Create a new MessagingSession from the raw socket (a new thread to handle receiving and sending messages).
         MessagingSession session = new MessagingSession(socket , listener) ;
 
-        //Adding the new session to the list handled by the sever
-        //To be able to find the session again and close it properly later
+        // Register the session with the TCP server
+        // This ensures the session can be tracked and properly closed during application shutdown.
         TCPServer.addSession(session) ;
 
-        //Starts the session's thread
-        //The application listens continuously the messages coming from this peer
+        // Start the session thread to begin listening for incoming messages immediately.
         session.start() ;
 
         return session ;
