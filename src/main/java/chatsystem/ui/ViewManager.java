@@ -11,65 +11,89 @@ import chatsystem.network.TCPServer;
 import chatsystem.network.UDPServer;
 
 import javax.swing.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Manages the transitions between different user interface views and initializes network servers.
+ * <p>
+ * This class acts as the central coordinator, handling the switch from the login screen
+ * to the main menu and managing the lifecycle of chat windows and network listeners.
+ * </p>
+ */
+
 public class ViewManager {
 
+    /** The initial login window instance. */
     public static ViewConnection viewConnection ;
-
+    /** The main menu window instance displaying contact lists. */
     public static ViewMenu viewMenu ;
-
+    /** The UDP server instance used for contact discovery. */
     public static UDPServer mainServer ;
-
+    /** The TCP server instance used for incoming chat connections. */
     public static TCPServer tcpServer ;
-
+    /** A registry of currently open chat windows mapped by IP address to prevent duplicates. */
     public static Map<String, ViewChat> openViews = new HashMap<>() ;
-
+    /** The controller handling incoming UDP packets. */
     public static UDPServerController udpController ;
 
+    /**
+     * Initializes and displays the login connection window.
+     */
     public static void launchViewConnection() {
         viewConnection = new ViewConnection() ;
         ControllerView actionListener = new ControllerView(viewConnection) ;
-        System.out.println("[VIEW MANAGER] initializing view connection");
         viewConnection.addConnectionListener(actionListener) ;
-        System.out.println("[VIEW MANAGER] adding action listener");
     }
 
+    /**
+     * Resets the connection window state (e.g., when a nickname is invalid).
+     */
     public static void refreshViewConnection() {
         viewConnection.refreshWindow() ;
     }
 
+    /**
+     * Closes and disposes of the connection window.
+     */
     public static void closeViewConnection() {
         viewConnection.dispose() ;
     }
 
+    /**
+     * Launches the main application environment after a successful login.
+     * <p>
+     * This method initializes the ContactList, starts the UDP and TCP servers,
+     * and displays the main menu.
+     * </p>
+     *
+     * @param nickname The unique nickname validated for the current session.
+     */
     public static void launchMainWindow(String nickname) {
         try {
-            // Retrieve model (singleton)
+            // Retrieve the singleton instance of the contact list model
             ContactList contactList = ContactList.getInstance() ;
 
-            // Start UDP server
+            // UDP server initialization
+            // Start the UDP server on port 1652 to handle broadcasts and discovery
             mainServer = new UDPServer(1652) ;
             udpController = new UDPServerController(nickname, contactList) ;
             mainServer.addObserver(udpController);
             mainServer.start() ;
-            System.out.println("[VIEW MANAGER] Main UDP Server started");
 
-            // Start TCP server
+            // TCP server initialization
+            // Start the TCP server to listen for incoming chat session requests
             tcpServer = new TCPServer(1652, new ServerListener() {
                 @Override
                 public void onNewConnection(MessagingSession session) {
                     try {
-                        // Id caller via IP
+                        // Identify the remote caller using their IP address
                         String senderIp = session.getSocket().getInetAddress().getHostAddress();
 
-                        // Find associated contact in contact list
+                        // Attempt to find the associated contact in the known list
                         Contact sender = contactList.getContactByIp(senderIp) ;
 
-                        // If user unknown, create temporary contact
+                        // Fallback: create a temporary contact if the user is unknown
                         if (sender == null) {
                             sender = new Contact("[VIEW MANAGER] Unknown (" + senderIp + ")", senderIp) ;
                         }
@@ -81,20 +105,21 @@ public class ViewManager {
                             Contact me = new Contact(nickname, "") ;
                             ViewChat view ;
 
-                            // If a view already exists for this user (read-only mode)
+                            // Check if a chat window is already open for this user (reconnection logic)
                             if (openViews.containsKey(finalSender.getIpAddress())) {
+                                // Reuse the existing view and re-enable input
                                 view = openViews.get(finalSender.getIpAddress()) ;
                                 view.enableInput() ;
                                 view.displayMessage("System", "User reconnected", null) ;
 
-                                // If there is no view, create a new one
                             } else {
+                                // Create a new chat window if none exists
                                 view = new ViewChat(finalSender, me) ;
-                                // Save the view in the map
+                                // Register the new view in the map to track open sessions
                                 openViews.put(finalSender.getIpAddress(), view) ;
                             }
 
-                            // Link it with controller (server mode)
+                            // Bind the network session to the chat view via the controller
                             new ControllerChat(session, finalSender, view) ;
                         });
                     } catch (Exception e) {
@@ -104,11 +129,10 @@ public class ViewManager {
             }) ;
 
             tcpServer.start() ;
-            System.out.println("[VIEW MANAGER] TCP server started on port 1652") ;
 
-            // Launch Menu
+            // Launch the Main Menu UI
             viewMenu = new ViewMenu(nickname) ;
-            // Create controller to link both
+            // Initialize the menu controller to handle contact list interactions
             ControllerMenu controllerMenu = new ControllerMenu(viewMenu, contactList, nickname);
 
         } catch (Exception e) {
