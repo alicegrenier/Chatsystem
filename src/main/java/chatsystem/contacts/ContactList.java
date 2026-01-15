@@ -166,6 +166,21 @@ public final class ContactList {
     }
 
     /**
+     * Checks if a specific IP address exists in the contact list.
+     *
+     * @param ip The IP address to search for.
+     * @return true if the IP is found, false otherwise.
+     */
+    public synchronized boolean hasIPAddress(String ip) {
+        for  (Contact contact : this.contactList) {
+            if (contact.getIpAddress().equals(ip)){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Retrieves a Contact object by its IP address.
      *
      * @param ip The IP address of the desired contact.

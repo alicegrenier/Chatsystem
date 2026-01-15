@@ -87,6 +87,7 @@ public class Contact {
      *
      * @return A string containing the nickname and IP address.
      */
+    @Override
     public String toString() {
         return "Nickname : " + this.nickname + " , IP address : " + this.ipAddress ;
     }
