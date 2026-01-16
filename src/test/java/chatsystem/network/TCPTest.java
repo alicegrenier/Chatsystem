@@ -3,14 +3,28 @@ package chatsystem.network;
 import org.junit.After ;
 import org.junit.Before ;
 import org.junit.Test ;
-
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-
 import static org.junit.Assert.*;
 
+/**
+ * Integration tests for the TCP network stack.
+ * <p>
+ * These tests simulate a real network environment using localhost.
+ * They verify the interaction between {@link TCPClient}, {@link TCPServer},
+ * and {@link MessagingSession}.
+ * <p>
+ * Key aspects tested:
+ * <ul>
+ * <li>Basic Connection & Message Delivery</li>
+ * <li>Concurrency (Multiple clients)</li>
+ * <li>Session Isolation (Closing one doesn't affect others)</li>
+ * <li>Bidirectional Communication (Full-Duplex)</li>
+ * <li>Disconnection handling</li>
+ * </ul>
+ */
 public class TCPTest {
 
     //Port on which the server is listening for incoming connexions
