@@ -11,27 +11,51 @@ import chatsystem.util.database.DatabaseManager;
 
 import java.net.InetAddress;
 
+/**
+ * Controller responsible for processing incoming UDP packets.
+ * <p>
+ * This class implements the {@link UDPServer.Observer} interface to react to
+ * network events (User Login, Logout, Nickname Change). It updates the
+ * local {@link ContactList} and the {@link DatabaseManager}, and handles
+ * protocol responses.
+ * </p>
+ */
 public class UDPServerController implements UDPServer.Observer {
 
+    /** The nickname of the local user, included in reply packets. */
     private String myNickname ;
+    /** Reference to the shared model containing active contacts. */
     private ContactList contactList ;
 
+    /**
+     * Constructs a new UDP controller.
+     *
+     * @param myNickname  The initial nickname of the local user.
+     * @param contactList The shared contact list model to update.
+     */
     public UDPServerController(String myNickname, ContactList contactList) {
         this.myNickname = myNickname ;
         this.contactList = contactList ;
     }
 
+    /**
+     * Callback triggered whenever the UDPServer receives a valid packet.
+     * <p>
+     * This method filters out self-sent packets, identifies the message type
+     * (QUIT, CHANGE, LOGIN), and executes the appropriate business logic.
+     * </p>
+     *
+     * @param message The parsed UDP message containing content and sender info.
+     */
     public void handleUDPMessage(UDPMessage message) {
         try {
-            // CORRECTION ICI : Utiliser NetworkUtils pour avoir la vraie IP LAN
+            // Retrieve the LAN IP to correctly filter self-broadcasts
             String myIp = NetworkUtils.getMyLanIP();
 
-            // On ignore nos propres messages (Broadcast envoyé par nous-mêmes)
+            // Ignore messages originating from the local machine
             if (message.getSenderAddress().equals(myIp)) {
                 return ;
             }
-
-            System.out.println("[UDP-Server] Received type " + message.getMessageType() + " from " + message.getSenderAddress());
 
             switch (message.getMessageType()) {
                 case 1: // QUIT
@@ -39,102 +63,118 @@ public class UDPServerController implements UDPServer.Observer {
                     Contact contactToRemove = contactList.getContactByIp(ipToRemove) ;
 
                     if (contactToRemove != null) {
+                        // Remove from active memory list and mark as offline in DB
                         contactList.removeContact(contactToRemove);
-                        System.out.println("[UDP-Server] removing contact");
                         DatabaseManager.getInstance().setContactOffline(message.getSenderAddress());
                     }
                     break;
 
-                case 2: // CHANGE
+                case 2: // CHANGE NICKNAME
+                    // Retrieve pseudo from "#CHANGE#pseudo" string message
                     String newPseudo = message.getPayload() ;
+                    // Update in memory
                     contactList.changeNickname(newPseudo, message.getSenderAddress()) ;
 
+                    // Persist the change (Upsert ensures we don't create duplicates)
                     Contact updatedContact = new Contact(newPseudo, message.getSenderAddress());
                     DatabaseManager.getInstance().upsertContact(updatedContact);
                     break;
 
-                case 3: // NEW CONTACT (Hello)
-                    // 1. Sauvegarde en Base de Données (On le fait en premier pour être sûr)
+                case 3: // NEW CONTACT (Login Broadcast)
+                    // Persist to Database first to ensure data integrity
                     try {
                         DatabaseManager.getInstance().upsertContact(message.getContact());
-                        System.out.println("[UDP] Contact sauvegardé en base : " + message.getContact().getNickname());
                     } catch (Exception e) {
-                        System.out.println("[UDP] Erreur sauvegarde DB : " + e.getMessage());
+                        System.out.println("[UDP-Server-Controller] Error upserting contact to DB : " + e.getMessage());
                     }
 
-                    // 2. Ajout à la liste en mémoire (Affichage GUI)
+                    // Add to the in-memory ContactList (triggers UI updates via Observers)
                     try {
                         contactList.addContact(message.getContact());
-                        System.out.println("[UDP-Server] adding contact to list");
                     } catch (NicknameAlreadyExists e) {
-                        System.out.println("[UDP-Server] Nickname exists implies contact updated or duplicate ignored: " + e.getMessage());
+                        System.out.println("[UDP-Server-Controller] Nickname exists implies contact updated or duplicate ignored: " + e.getMessage());
                     } catch (Exception e) {
-                        System.out.println("[UDP-Server] Error adding to list: " + e.getMessage());
+                        System.out.println("[UDP-Server-Controller] Error adding to list: " + e.getMessage());
                     }
 
-                    // 3. Réponse (J'existe aussi !)
+                    // Send unicast reply: tell the new user "I am here too"
                     try {
                         InetAddress target = InetAddress.getByName(message.getSenderAddress()) ;
                         UDPClient.send(target, myNickname, 1652);
-                        System.out.println("[UDP-Server] sent existence reply to " + target) ;
                     } catch (Exception e) {
-                        System.out.println("[UDP-Server] failed to reply " + e.getMessage());
+                        System.out.println("[UDP-Server-Controller] failed to reply " + e.getMessage());
                     }
-                    break; // Break à la fin !
+                    break;
 
                 default:
-                    System.out.println("[UDP-Server] unknown message type ignored");
+                    System.out.println("[UDP-Server-Controller] unknown message type ignored");
                     break ;
             }
         } catch (Exception e) {
-            System.out.println("[UDP-Server] Global error: " + e.getMessage());
+            System.out.println("[UDP-Server-Controller] Global error: " + e.getMessage());
         }
     }
 
+    /**
+     * Static utility to handle messages specifically during the initial discovery phase.
+     * <p>
+     * Used by the BroadcastWorker to process responses when checking nickname availability.
+     * </p>
+     *
+     * @param message     The received UDP message.
+     * @param contactList The temporary contact list used during discovery.
+     * @param myNickname  The nickname being requested.
+     */
     public static void handleContactDiscoveryMessage(UDPMessage message, ContactList contactList, String myNickname) {
-        System.out.println("[UDP SERVER CONTROLLER] handling contact discovery message type " + message.getMessageType());
         switch (message.getMessageType()) {
             // 0 -> default code
             // 1 -> quit Chatsystem
             // 2 -> change nickname
-            // 3 -> nickname
-            case 1: // quit Chatsystem -> update contact list by removing contact
+            // 3 -> nickname (Login)
+            case 1: // QUIT
                 String ipToRemove = message.getSenderAddress() ;
                 Contact contactToRemove = contactList.getContactByIp(ipToRemove) ;
 
                 if (contactToRemove != null) {
                     contactList.removeContact(contactToRemove);
-                    System.out.println("[UDP-Server-Controller-Observer] removing contact from contact list");
                 } else {
                     System.out.println("[UDP-Server-Controller-Observer] received QUIT from unknown IP " + ipToRemove);
                 }
                 break ;
-            case 2: // change nickname -> update contact list by changing nickname
+
+            case 2: // CHANGE NICKNAME
                 contactList.changeNickname(message.getPayload(), message.getSenderAddress()) ;
-                System.out.println("[UDP SERVER CONTROLLER] changing nickname in contact list") ;
                 break ;
-            case 3: // nickname -> add to contact list
+            case 3: // LOGIN (Another user signals presence)
                 try {
                     contactList.addContact(message.getContact());
-                    System.out.println("[UDP SERVER CONTROLLER] adding contact to contact list");
                 } catch (NicknameAlreadyExists e) {
-                    System.out.println("[UDP SERVER CONTROLLER] nickname already in the list : " + e.getMessage());
+                    System.out.println("[UDP-Server-Controller] Nickname already in contact list : " + e.getMessage());
                 } catch (Exception e) {
                     System.out.println(e.getMessage()) ;
-                    // Answer to sender
-                } try {
+                }
+                // Always reply to ensure the other user sees us
+                try {
                     InetAddress senderAddress = InetAddress.getByName(message.getSenderAddress()) ;
-                UDPClient.send(senderAddress, myNickname, 1652);
+                    UDPClient.send(senderAddress, myNickname, 1652);
                 } catch (Exception e) {
-                    System.out.println("[UDP SERVER CONTROLLER] error while answering to sender " + e.getMessage());
+                    System.out.println("[UDP-Server-Controller] Error while answering to sender " + e.getMessage());
                 }
                 break ;
             default:
-                System.out.println("[UDP SERVER CONTROLLER] Unknow message type") ;
+                System.out.println("[UDP-Server-Controller] Unknow message type") ;
 
         }
     }
 
+    /**
+     * Updates the local nickname used in responses.
+     * <p>
+     * This is called when the user successfully changes their nickname in the menu,
+     * ensuring subsequent UDP replies contain the new name.
+     * </p>
+     * @param newNickname The new nickname to use.
+     */
     public void setMyNickname(String newNickname) {
         this.myNickname = newNickname ;
         System.out.println("[UDP-Server-Controller] Identity updated to " + newNickname) ;

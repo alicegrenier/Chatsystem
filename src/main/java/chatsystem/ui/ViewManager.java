@@ -3,7 +3,7 @@ import chatsystem.contacts.Contact;
 import chatsystem.contacts.ContactList;
 import chatsystem.controller.ControllerChat;
 import chatsystem.controller.ControllerMenu;
-import chatsystem.controller.ControllerView;
+import chatsystem.controller.ControllerConnection;
 import chatsystem.controller.UDPServerController;
 import chatsystem.network.MessagingSession;
 import chatsystem.network.ServerListener;
@@ -42,7 +42,7 @@ public class ViewManager {
      */
     public static void launchViewConnection() {
         viewConnection = new ViewConnection() ;
-        ControllerView actionListener = new ControllerView(viewConnection) ;
+        ControllerConnection actionListener = new ControllerConnection(viewConnection) ;
         viewConnection.addConnectionListener(actionListener) ;
     }
 
