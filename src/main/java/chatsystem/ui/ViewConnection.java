@@ -96,7 +96,7 @@ public class ViewConnection extends JFrame{
         ));
 
         // Log in button configuration
-        this.logInButton = new JButton("Login") ; // bouton de connexion
+        this.logInButton = new JButton("Login") ;
         this.logInButton.setActionCommand("LOG_IN") ;
         // Styling the button
         logInButton.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -167,9 +167,9 @@ public class ViewConnection extends JFrame{
      * </p>
      */
     public void refreshWindow() {
-        this.username.setText("") ; // vide le texte
-        this.username.setEnabled(true) ; // réactive la saisie
-        this.logInButton.setEnabled(true) ; // réactive le bouton
+        this.username.setText("") ;
+        this.username.setEnabled(true) ;
+        this.logInButton.setEnabled(true) ;
         this.subLabel.setText("Nickname unavailable, please enter new nickname") ;
         this.revalidate() ;
         this.repaint() ;
