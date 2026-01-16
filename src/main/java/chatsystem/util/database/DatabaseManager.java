@@ -215,4 +215,17 @@ public class DatabaseManager {
             System.err.println("[DB] Error setting contact offline: " + e.getMessage());
         }
     }
+
+    /**
+     * Closes the connection to the database.
+     */
+    public void closeConnection() {
+        try {
+            if (connection != null && !connection.isClosed()) {
+                connection.close();
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
 }

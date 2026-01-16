@@ -27,14 +27,23 @@ import static org.junit.Assert.*;
  */
 public class TCPTest {
 
-    //Port on which the server is listening for incoming connexions
+    /** Port used by the TCP server to listen for connections. */
     public static final int TCP_PORT = 7483 ;
+
     private TCPServer server;
+
+    /** List of active sessions to ensure proper cleanup after tests. */
     private ArrayList<MessagingSession> messagingSessions = new ArrayList<>();
 
     private String lastReceivedMessage = "" ;
+
+    /** Thread-safe list to collect messages received asynchronously. */
     private List<String> receivedMessages = Collections.synchronizedList(new ArrayList<>());
 
+    /**
+     * Prepares the test environment.
+     * Clears previous data (messaging sessions and received messages).
+     */
     @Before
     public void setUp() {
         lastReceivedMessage = "";
@@ -43,24 +52,31 @@ public class TCPTest {
         messagingSessions.clear();
     }
 
+    /**
+     * Cleans up the test environment.
+     * Closes all active sessions and stops the server to release the port.
+     */
     @After
-    public void tearDown() throws IOException{
-        //Closing all opened sessions
+    public void tearDown() {
+        // Closing all opened sessions
         for (MessagingSession session : messagingSessions){
             session.closeSession();
         }
-        //Closing TCP server
+        // Closing TCP server
         if (server != null) {
             server.stopServer() ;
         }
     }
 
     /**
-     * First test : One client opens a session and sends a message
+     * Verifies that a single client can successfully connect to the server
+     * and send a text message via a newly-established session.
+     *
+     * @throws IOException          If connection fails.
+     * @throws InterruptedException If thread sleep is interrupted.
      */
     @Test
     public void openOneSessionTest() throws IOException, InterruptedException {
-
         System.out.println("\n--- Starting openOneSessionTest ---");
 
         ServerListener serverListener = new ServerListener() {
@@ -85,6 +101,8 @@ public class TCPTest {
 
         server = new TCPServer(TCP_PORT, serverListener) ;
         server.start() ;
+
+        // Allow server time to bind port
         Thread.sleep(100);
 
         TCPClient client = new TCPClient() ;
@@ -93,13 +111,19 @@ public class TCPTest {
 
         String testMessage = "Hello!" ;
         clientSession.sendMessage(testMessage) ;
+
+        // Allow time for transmission
         Thread.sleep(1000) ;
 
-        assertEquals(testMessage, lastReceivedMessage) ;
+        assertEquals("Server should have received the message sent by client", testMessage, lastReceivedMessage);
     }
 
     /**
-     * Second test: multiple clients open sessions and send messages
+     * Verifies that the server can handle multiple concurrent client connections.
+     * Each client sends a unique message which must be received by the server.
+     *
+     * @throws IOException          If connection fails.
+     * @throws InterruptedException If thread sleep is interrupted.
      */
     @Test
     public void multipleClientSessionsTest() throws IOException, InterruptedException {
@@ -118,10 +142,10 @@ public class TCPTest {
                    public void onConnectionClosed() {
                        System.out.println("Session closed");
                    }
-               }) ;
-                session.start();
+               });
+               session.start();
             }
-        } ;
+        };
 
         server = new TCPServer(TCP_PORT, serverListener) ;
         server.start() ;
@@ -138,17 +162,23 @@ public class TCPTest {
 
         Thread.sleep(1000) ;
 
+        assertEquals("Server should have 3 sessions opened", nbClients, messagingSessions.size());
         assertEquals("Server should have received 3 distinct messages", 3, receivedMessages.size()) ;
         assertTrue(receivedMessages.contains("Client-0"));
         assertTrue(receivedMessages.contains("Client-1"));
         assertTrue(receivedMessages.contains("Client-2"));
     }
+
     /**
-     * Third test: a client exits chatsystem and triggers a notification of the server
+     * Verifies that the server correctly detects when a client disconnects intentionally.
+     * The {@link MessageListener#onConnectionClosed()} method must be called automatically.
+     *
+     * @throws Exception If an error occurs.
      */
     @Test
     public void exitTest() throws Exception {
         System.out.println("\n--- Starting exitTest ---");
+
         // Variable to check if exit has been detected
         final boolean[] connectionClosedDetected = {false};
 
@@ -183,17 +213,20 @@ public class TCPTest {
 
         assertTrue("Server should have detected that the connection was closed", connectionClosedDetected[0]);
     }
+
     /**
-     * Fourth test: Open two sessions, close one, verify the other remains active
+     * Verifies session isolation.
+     * Closing one active session must not affect other active sessions on the same server.
+     *
+     * @throws IOException          If connection fails.
+     * @throws InterruptedException If thread sleep is interrupted.
      */
     @Test
     public void closeOneSessionKeepOtherOpenTest() throws IOException, InterruptedException {
         System.out.println("\n--- Starting closeOneSessionKeepOtherOpenTest ---");
 
-        //Counts the number of connections closed (to check)
+        // Counts the number of connections closed
         final int[] closedConnectionsCount = {0};
-
-        // Liste locale pour ce test spécifique
         final List<String> serverReceivedMessages = Collections.synchronizedList(new ArrayList<>());
 
         ServerListener serverListener = new ServerListener() {
@@ -222,39 +255,42 @@ public class TCPTest {
         server.start();
         Thread.sleep(100);
 
-        //Opening session A
+        // Opening session A
         TCPClient clientA = new TCPClient();
         MessagingSession sessionA = clientA.connect("127.0.0.1", TCP_PORT, null);
         messagingSessions.add(sessionA);
 
-        //Opening session B
+        // Opening session B
         TCPClient clientB = new TCPClient();
         MessagingSession sessionB = clientB.connect("127.0.0.1", TCP_PORT, null);
         messagingSessions.add(sessionB);
 
         Thread.sleep(500);
 
-        //Closing only session A
-        System.out.println("Closing Session A...");
+        // Closing only session A
         sessionA.closeSession();
-
         Thread.sleep(1000);
-
         assertEquals("Server should have detected exactly 1 closed connection", 1, closedConnectionsCount[0]);
 
         //Testing that session B is still opened (send a message)
         String msgB = "Message from B";
         sessionB.sendMessage(msgB);
-
         Thread.sleep(1000);
 
-        assertTrue("Server should receive message from the remaining open session", serverReceivedMessages.contains(msgB));
+        assertTrue("Server should have received message from the remaining open session", serverReceivedMessages.contains(msgB));
         assertEquals("Server should still see only 1 closed connection", 1, closedConnectionsCount[0]);
     }
 
     /**
-     * Fifth test: Bidirectional communication.
-     * Client sends "Ping", Server receives and replies "Pong", Client receives "Pong".
+     * Verifies bidirectional communication (Ping-Pong).
+     * <ol>
+     * <li>Client sends "Ping".</li>
+     * <li>Server receives "Ping" and auto-replies "Pong".</li>
+     * <li>Client receives "Pong".</li>
+     * </ol>
+     *
+     * @throws IOException          If connection fails.
+     * @throws InterruptedException If thread sleep is interrupted.
      */
     @Test
     public void bidirectionalMessageTest() throws IOException, InterruptedException {
@@ -263,6 +299,7 @@ public class TCPTest {
         // Store answer received by client
         final String[] clientReceivedMessage = {""};
 
+        // Server setup: Auto-reply "Pong" when receiving "Ping"
         ServerListener serverListener = new ServerListener() {
             @Override
             public void onNewConnection(MessagingSession session) {
@@ -314,5 +351,4 @@ public class TCPTest {
 
         assertEquals("Client should have received 'Pong' from server", "Pong", clientReceivedMessage[0]);
     }
-
 }
