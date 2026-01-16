@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"chatsystem"},{"l":"chatsystem.contacts"},{"l":"chatsystem.controller"},{"l":"chatsystem.network"},{"l":"chatsystem.ui"},{"l":"chatsystem.util.database"},{"l":"chatsystem.util.dto"}];updateSearchResults();
