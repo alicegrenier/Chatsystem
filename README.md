@@ -4,6 +4,9 @@
 
 It handles user discovery via UDP broadcasting, manages active chatting sessions via TCP and stores conversation history using an SQLite database.
 
+Javadoc for this project can be found at :
+https://insa-4ir-chatsystem.github.io/chatsystem-2526-b2-alix-grenier/
+
 ## Table of Contents
 1. [Overview](#overview)
 2. [Features](#features)
