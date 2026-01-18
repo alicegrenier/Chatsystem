@@ -31,10 +31,23 @@ We ran multiple instances of the application on the different machines to visual
 
 # Highlights
 
-- testing: the `chatsystem.TCPTest` class.
-- code structure -> the implementation of the observer pattern in `MessagingSession` via its listener interface `MessageListener`
+- testing: the `chatsystem.TCPTest` class. While unit tests verify individual methods, we chose to add the TCPTest class that is an integration Test. It verifies that multiple components (client, server, sockets, threads) work together correctly in the real-time environment. These tests coordinate threads, manage complex system resources, and validate the integrity of TCP communication on the local loopback interface.
+
+- code structure -> The implementation of the observer pattern in `MessagingSession` via its listener interface `MessageListener`
 This piece of code demonstrates the separation of concerns: the network layer does not depend on the controllers or the GUI. `MessagingSession` simply notifies observers (who implement the interface `MessageListener` of events. This allows `ControllerChat` to properly react to those events.
+
 [TO DO] autre exemple
-- correctness -> synchronized access of contact list
-- error handling -> ...
-- thread safety
+
+- correctness -> The upsert logic implemented in `DatabaseManager` for contact storage. To garantee data consistency and avoid duplicates, we implemented a method that checks if the contact (identifies by its IP address) is already stored in the database before inserting it. If it is, the contact's information is simply updated whereas if it is not present, the contact is inserted.
+
+[To DO] (je sais pas si l'exemple est nécessaire ou autre exemple si tu as) Example: The strict Message Parsing validation in the UDPMessage class.
+
+Explanation: The system validates the format of every incoming packet (checking for specific flags like #LOGIN or #QUIT) before processing it. This ensures Protocol Correctness: malformed or malicious packets are discarded early, preventing the application from entering an undefined or invalid state.
+
+- error handling -> Use of a custom exception `NicknameAlreadyExists` during the login phase. instead of using predifined Java exception, we defined our own. The `BroadcastWorker`throws this specific error when a collision of nickname in the online contact list is detected. The controller catches the exception explicitely to trigger a specific UI behavior (warning the user that the nickname is currently used by someone else. 
+
+- thread safety -> Thread-safety in the ContactList singleton. Since the application is multi-threaded (accesses to the contact list from multiple points of the program, to update it or to read it), simultaneous access could cause Race conditions. We used synchronized methods whenever required to ensure data integrity.
+
+[TO DO] Example: usage of SwingUtilities.invokeLater for UI updates.
+
+Explanation: Swing components are not thread-safe and must only be modified from the Event Dispatch Thread (EDT). Since network messages arrive on separate background threads (TCP/UDP), we wrap all UI update calls (like adding a message to the chat window or a user to the list) inside invokeLater. This prevents race conditions and UI freezing or artifacts.
