@@ -3,11 +3,11 @@ To develop this project, we used varying technologies. First of all, as platform
 
 We also exploited Java's networking capabilities which simplify socket management. UDP (User Datagram Protocol) is used for contact discovery and disconnection messages. Even though it it provides no delivery garantee, it supports broadcasting allowing us to reach all machiens connected on the local network without knowing their IP addresses. In the meantime, TCP (Transmission Control Protocol) is used for establishing sessions between different users in the network to be able to exchange synchronous messages. TCP was, for private messaging the best-fitting choice because it guarantees reliability and packet ordering. Unlike UDP, TCP establishes a persistent connection that ensures no message is lost, duplicated, or arrived out of order, which is a requirement for a coherent text conversation in ChatSystem.
 
-SQLite (Persistence) We selected SQLite over a client-server database (like MySQL) because it is serverless and stores data in a single local file. This perfectly matches our decentralized P2P architecture, allowing every client to manage its own history autonomously without the overhead of installing and configuring a heavy database engine.
+We selected SQLite for data persistence because it is serverless and stores data in a single local file. This matches our decentralized architecture and the requirements of the project, allowing every client to manage its own history autonomously without the overhead of installing and configuring a heavy database.
 
-Java Swing (User Interface) Swing was chosen to implement the GUI as it is part of the standard Java library (no external dependencies required). Although it is considered a legacy technology compared to JavaFX, its mature Event Dispatch Thread (EDT) model provided a robust foundation for handling asynchronous updates triggered by our network threads.
+[TO-DO] Java Swing (User Interface) Swing was chosen to implement the GUI as it is part of the standard Java library (no external dependencies required). Although it is considered a legacy technology compared to JavaFX, its mature Event Dispatch Thread (EDT) model provided a robust foundation for handling asynchronous updates triggered by our network threads.
 
-JUnit 4 (Testing) JUnit 4 was essential for implementing our automated test suite, enabling us to validate isolated logic and complex integration scenarios. Its lifecycle annotations (@Before, @After) were critical for managing the state of our Singletons and cleaning up the file-based database between tests.
+JUnit 4 was used for testing, it was essential for implementing our automated test suite, allowing us to validate isolated classes, logic and complex integration scenarios. Its lifecycle methods (@Before, @After) were critical for managing the state of the singletons and cleaning up the database between tests.
 
 # Testing policy
 ## Global testing strategy
@@ -31,8 +31,10 @@ We ran multiple instances of the application on the different machines to visual
 
 # Highlights
 
-- testing: the `chatsystem.TCPTest` class 
-- code structure -> the `MessagingSession` and its listener `MessageListener`
+- testing: the `chatsystem.TCPTest` class.
+- code structure -> the implementation of the observer pattern in `MessagingSession` via its listener interface `MessageListener`
+This piece of code demonstrates the separation of concerns: the network layer does not depend on the controllers or the GUI. `MessagingSession` simply notifies observers (who implement the interface `MessageListener` of events. This allows `ControllerChat` to properly react to those events.
+[TO DO] autre exemple
 - correctness -> synchronized access of contact list
 - error handling -> ...
 - thread safety
