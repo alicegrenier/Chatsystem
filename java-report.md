@@ -1,9 +1,13 @@
 # Tech stack
-- tech stack: motivation for using each of the technologies that appear in the 
-- project (TCP/UDP, mysql, swing, ...). Even if you feel you didn't have the choice,
-- you should present reasonable reasons why you need it and why this technology is 
-- pertinent (you may also criticize it). Two/three sentences by technology. Assume 
-- the reader knows it.
+To develop this project, we used varying technologies. First of all, as platform independance was also a requirement of the system, Java language appeared as the most-fitting language to use for this project. As a consequence, ChatSystem can run seamlessly on Linux or Windows. 
+
+We also exploited Java's networking capabilities which simplify socket management. UDP (User Datagram Protocol) is used for contact discovery and disconnection messages. Even though it it provides no delivery garantee, it supports broadcasting allowing us to reach all machiens connected on the local network without knowing their IP addresses. In the meantime, TCP (Transmission Control Protocol) is used for establishing sessions between different users in the network to be able to exchange synchronous messages. TCP was, for private messaging the best-fitting choice because it guarantees reliability and packet ordering. Unlike UDP, TCP establishes a persistent connection that ensures no message is lost, duplicated, or arrived out of order, which is a requirement for a coherent text conversation in ChatSystem.
+
+SQLite (Persistence) We selected SQLite over a client-server database (like MySQL) because it is serverless and stores data in a single local file. This perfectly matches our decentralized P2P architecture, allowing every client to manage its own history autonomously without the overhead of installing and configuring a heavy database engine.
+
+Java Swing (User Interface) Swing was chosen to implement the GUI as it is part of the standard Java library (no external dependencies required). Although it is considered a legacy technology compared to JavaFX, its mature Event Dispatch Thread (EDT) model provided a robust foundation for handling asynchronous updates triggered by our network threads.
+
+JUnit 4 (Testing) JUnit 4 was essential for implementing our automated test suite, enabling us to validate isolated logic and complex integration scenarios. Its lifecycle annotations (@Before, @After) were critical for managing the state of our Singletons and cleaning up the file-based database between tests.
 
 # Testing policy
 ## Global testing strategy
